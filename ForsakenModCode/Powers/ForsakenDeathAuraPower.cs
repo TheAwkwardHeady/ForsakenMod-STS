@@ -63,7 +63,11 @@ public sealed class ForsakenDeathAuraPower
         }
 
         int raiseAmount =
-            this.Amount;
+            RaiseHelper
+                .GetModifiedRaise(
+                    this.Owner,
+                    this.Amount
+                );
 
         var ghoul =
             new GhoulModel(

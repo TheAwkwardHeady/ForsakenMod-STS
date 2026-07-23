@@ -9,6 +9,8 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
+using Godot;
+using MegaCrit.Sts2.Core.HoverTips;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -37,19 +39,19 @@ public sealed class
             TargetType.AllEnemies)
     {
     }
-    // -------------------------------------------------
-    // KEYWORDS
-    // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
+
+    protected override
+        IEnumerable<IHoverTip>
+        ExtraHoverTips
     {
         get
         {
-
             yield return
-                ForsakenKeywords
-                    .Virulent;
+                HoverTipFactory
+                    .FromKeyword(
+                        ForsakenKeywords
+                            .Virulent
+                    );
         }
     }
     // -------------------------------------------------
@@ -150,7 +152,9 @@ public sealed class
             int triggers =
                 VirulentTrackerHelper
                     .GetTriggers();
-
+            GD.Print(
+                $"Tracker={VirulentTrackerHelper.GetTriggers()}"
+            );
             if (
                 triggers <= 0
             )

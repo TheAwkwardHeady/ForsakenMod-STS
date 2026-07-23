@@ -49,6 +49,7 @@ public sealed class
                     .Plagued;
         }
     }
+    
 
     // ------------------
     // VARIABLES
@@ -121,15 +122,7 @@ public sealed class
             .Execute(
                 ctx
             );
-
-        // ------------------
-        // PLAGUED
-        // ------------------
-        await PlaguedHelper
-            .TriggerIfPlagued(
-                ctx,
-                this
-            );
+        
     }
 
     // ------------------

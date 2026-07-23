@@ -68,7 +68,7 @@
   "FORSAKENMOD-FORSAKEN_DEATH_PACT_CARD.description": "Consume your Ghoul. Gain [gold]Plating[/gold] equal to its damage.",
 
   "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_CARD.title": "Corpse Explode",
-  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}\nWhenever a Ghoul Dies, Deal {IfUpgraded:show:6|4} Damage to ALL Enemies.",
+  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_CARD.description": "[gold]Raise:[/gold] {Raise:diff()}\nWhenever a Ghoul Dies, Deal {IfUpgraded:show:5|3} Damage to ALL Enemies.",
 
   "FORSAKENMOD-FORSAKEN_ARMY_OF_THE_DEAD_CARD.title": "Army Of The Dead",
   "FORSAKENMOD-FORSAKEN_ARMY_OF_THE_DEAD_CARD.description": "Gain 2 Ghoul slots.\n[gold]Raise:[/gold] {Raise:diff()} two times.",
@@ -231,7 +231,7 @@
   "FORSAKENMOD-FORSAKEN_MARCH_OF_THE_DAMNED_CARD.description": "Gain 3 Ghoul Slots this turn.\n [gold]Raise[/gold] {Raise:diff()} to all open slots.",
   "FORSAKENMOD-FORSAKEN_MARCH_OF_THE_DAMNED_CARD.title": "March of The Damned",
 
-  "FORSAKENMOD-FORSAKEN_DARK_WHISPERS_CARD.description": "[gold]Empower[/gold] {IfUpgraded:show:2|1}\nDraw X\nPlay any [gold]Virulent[/gold] Cards Discarded this turn.",
+  "FORSAKENMOD-FORSAKEN_DARK_WHISPERS_CARD.description": "[gold]Empower[/gold] 1\nDraw X\nPlay any [gold]Virulent[/gold] Cards Discarded this turn.",
   "FORSAKENMOD-FORSAKEN_DARK_WHISPERS_CARD.title": "Dark Whispers",
 
   "FORSAKENMOD-FORSAKEN_OPEN_THE_GRAVES_CARD.description": "Consume your largest Ghoul.\nAdd X [gold]Undeath Plague[/gold] to your Discard Pile.",
@@ -277,13 +277,13 @@
   "FORSAKENMOD-FORSAKEN_MARK_OF_RUIN_CARD.description": "Deal {Damage:diff()} Damage.\n[gold]Corrupt[/gold] a Random card in your hand. ",
   "FORSAKENMOD-FORSAKEN_MARK_OF_RUIN_CARD.title": "Mark Of Ruin",
 
-  "FORSAKENMOD-FORSAKEN_FESTERING_WOUND_CARD.description": "Apply {IfUpgraded:show:6|4} Poison.",
+  "FORSAKENMOD-FORSAKEN_FESTERING_WOUND_CARD.description": "Apply {Poison:diff()} [green]Poison[/green].",
   "FORSAKENMOD-FORSAKEN_FESTERING_WOUND_CARD.title": "Festering Wound",
 
   "FORSAKENMOD-FORSAKEN_MIASMA_CARD.description": "At the beginning of your turn, create {IfUpgraded:show:2|1} random [gold]Plague[/gold] into your Hand.",
   "FORSAKENMOD-FORSAKEN_MIASMA_CARD.title": "Miasma",
 
-  "FORSAKENMOD-FORSAKEN_CATALYST_CARD.description": "Whenever you apply a [gold]Plague[/gold] Debuff, Also apply that much [green]Poison[/green].",
+  "FORSAKENMOD-FORSAKEN_CATALYST_CARD.description": "Whenever you apply a [gold]Plague Debuff[/gold], Also apply that much [green]Poison[/green].",
   "FORSAKENMOD-FORSAKEN_CATALYST_CARD.title": "Catalyst",
 
   "FORSAKENMOD-FORSAKEN_EXHUME_CARD.description": "Gain +3 [gold]Raise[/gold] this turn.",

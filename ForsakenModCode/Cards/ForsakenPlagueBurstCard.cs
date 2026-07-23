@@ -44,7 +44,7 @@ public sealed class
             // Primary hit
             yield return
                 new DamageVar(
-                    7,
+                    12,
                     ValueProp.Move
                 );
 
@@ -163,15 +163,7 @@ public sealed class
             .DynamicVars
             .Damage
             .UpgradeValueBy(
-                3
-            );
-
-        this
-            .DynamicVars[
-                SplashDamageKey
-            ]
-            .UpgradeValueBy(
-                4
+                5
             );
     }
 }

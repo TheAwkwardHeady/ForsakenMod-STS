@@ -133,14 +133,8 @@ public sealed class
             int i = 0;
             i < PlagueTriggers;
             i++
-        )
-        {
-            await PlaguedHelper
-                .TriggerIfPlagued(
-                    ctx,
-                    this
-                );
-        }
+        ) ;
+
     }
 
     // -------------------------------------------------

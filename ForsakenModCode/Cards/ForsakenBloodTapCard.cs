@@ -19,7 +19,7 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
 {
     public ForsakenBloodTapCard()
         : base(
-            1,
+            0,
             CardType.Skill,
             CardRarity.Uncommon,
             TargetType.Self)

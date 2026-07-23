@@ -40,15 +40,6 @@ public sealed class
                 CardKeyword
                     .Exhaust;
 
-            // Upgrade gains Retain
-            if (
-                this.IsUpgraded
-            )
-            {
-                yield return
-                    CardKeyword
-                        .Retain;
-            }
         }
     }
 
@@ -158,7 +149,6 @@ public sealed class
     protected override
         void OnUpgrade()
     {
-        // handled dynamically
-        // through CanonicalKeywords
+
     }
 }

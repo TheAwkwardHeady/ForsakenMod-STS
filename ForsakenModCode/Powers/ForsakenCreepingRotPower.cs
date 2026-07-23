@@ -52,14 +52,29 @@ public sealed class
             return;
         }
 
+        // -------------------------------------------------
+        // SNAPSHOT ENEMIES
+        // Prevent collection-modified exceptions
+        // if enemies die during iteration.
+        // -------------------------------------------------
         var enemies =
             combat
                 .GetOpponentsOf(
                     this.Owner
                 )
                 .Where(
-                    e => e.IsAlive
-                );
+                    e =>
+                        e.IsAlive
+                )
+                .ToList();
+
+        if (
+            enemies.Count
+            == 0
+        )
+        {
+            return;
+        }
 
         bool triggered =
             false;
@@ -69,6 +84,15 @@ public sealed class
             in enemies
         )
         {
+            // Enemy may have died
+            // after snapshot creation.
+            if (
+                !enemy.IsAlive
+            )
+            {
+                continue;
+            }
+
             int plagueAmount =
                 enemy
                     .Powers
@@ -76,11 +100,13 @@ public sealed class
                         PlaguePower>()
                     .Sum(
                         p =>
-                            (int)p.Amount
+                            (int)
+                            p.Amount
                     );
 
             if (
-                plagueAmount <= 0
+                plagueAmount
+                <= 0
             )
             {
                 continue;

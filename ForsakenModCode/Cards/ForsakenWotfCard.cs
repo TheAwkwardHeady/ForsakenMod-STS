@@ -9,6 +9,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.HoverTips;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -38,9 +39,24 @@ public sealed class
             yield return
                 CardKeyword
                     .Ethereal;
+
+        }
+    }
+    // -------------------------------------------------
+// HOVER TIPS
+// -------------------------------------------------
+    protected override
+        IEnumerable<IHoverTip>
+        ExtraHoverTips
+    {
+        get
+        {
             yield return
-                ForsakenKeywords
-                    .Corrupted;
+                HoverTipFactory
+                    .FromKeyword(
+                        ForsakenKeywords
+                            .Corrupted
+                    );
         }
     }
 

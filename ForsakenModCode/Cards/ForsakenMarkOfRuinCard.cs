@@ -1,18 +1,19 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Character;
+
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
+using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
-using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
-
 
 public sealed class
     ForsakenMarkOfRuinCard
@@ -35,20 +36,27 @@ public sealed class
             target: TargetType.AnyEnemy)
     {
     }
+
     // -------------------------------------------------
-    // KEYWORDS
+    // HOVER TIPS
+    // References Corrupted,
+    // but is not itself Corrupted
     // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
+    protected override
+        IEnumerable<IHoverTip>
+        ExtraHoverTips
     {
         get
         {
             yield return
-                ForsakenKeywords
-                    .Corrupted;
+                HoverTipFactory
+                    .FromKeyword(
+                        ForsakenKeywords
+                            .Corrupted
+                    );
         }
     }
+
     // -------------------------------------------------
     // VARIABLES
     // -------------------------------------------------
@@ -118,7 +126,9 @@ public sealed class
                     this.Owner
                 );
 
-        // Don't target self
+        // ------------------
+        // DON'T TARGET SELF
+        // ------------------
         var candidates =
             hand.Cards
                 .Where(
@@ -135,16 +145,21 @@ public sealed class
             return;
         }
 
-        // Prefer non-zero-cost cards
+        // ------------------
+        // PREFER NON-ZERO COST
+        // ------------------
         var preferred =
             candidates
                 .Where(
                     c =>
-                        !c.EnergyCost.CostsX
+                        !c.EnergyCost
+                            .CostsX
                         &&
-                        c.EnergyCost.GetWithModifiers(
-                            CostModifiers.All
-                        ) > 0
+                        c.EnergyCost
+                            .GetWithModifiers(
+                                CostModifiers.All
+                            )
+                        > 0
                 )
                 .ToList();
 
@@ -170,6 +185,9 @@ public sealed class
             return;
         }
 
+        // ------------------
+        // CORRUPT
+        // ------------------
         CorruptedHelper
             .Apply(
                 targetCard

@@ -10,6 +10,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Helpers;
+using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -72,9 +73,9 @@ public sealed class
         }
     }
 
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
+// -------------------------------------------------
+// PLAY
+// -------------------------------------------------
     protected override async Task
         OnPlay(
             PlayerChoiceContext ctx,
@@ -86,10 +87,16 @@ public sealed class
         var owner =
             this.Owner;
 
+        var creature =
+            owner
+                ?.Creature;
+
         if (
             combat == null
             ||
             owner == null
+            ||
+            creature == null
         )
         {
             return;
@@ -129,34 +136,41 @@ public sealed class
             totalCost;
 
         // ------------------
+        // DEBUG
+        // ------------------
+        GD.Print(
+            $"DeathAndDecay: Empower={empower}"
+        );
+
+        GD.Print(
+            $"DeathAndDecay: TotalCost={totalCost}"
+        );
+
+        GD.Print(
+            $"DeathAndDecay: FinalDamage={damage}"
+        );
+
+        // ------------------
+        // SNAPSHOT ENEMIES
+        // ------------------
+        var enemies =
+            combat
+                .HittableEnemies
+                .ToList();
+
+        // ------------------
         // HIT ALL
         // ------------------
-        foreach (
-            var enemy
-            in combat
-                .HittableEnemies
-                .ToList()
-        )
-        {
-            await DamageCmd
-                .Attack(
-                    damage
-                )
-                .FromCard(
-                    this
-                )
-                .Targeting(
-                    enemy
-                )
-                .WithHitFx(
-                    "vfx/vfx_attack_slash"
-                )
-                .Execute(
-                    ctx
-                );
-        }
+        await CreatureCmd
+            .Damage(
+                ctx,
+                enemies,
+                damage,
+                ValueProp.Move,
+                creature,
+                this
+            );
     }
-
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------

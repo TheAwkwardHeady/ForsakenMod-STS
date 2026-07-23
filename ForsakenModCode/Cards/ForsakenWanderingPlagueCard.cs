@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Powers;
+using MegaCrit.Sts2.Core.HoverTips;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -33,9 +34,6 @@ public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
             yield return 
                 CardKeyword
                     .Sly;
-            yield return
-                ForsakenKeywords
-                    .Corrupted;
             
         }
     }

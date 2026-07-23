@@ -77,6 +77,13 @@ public sealed class
     {
         get
         {
+            if (
+                !this.IsMutable
+            )
+            {
+                return false;
+            }
+
             return
                 !HasValidTarget(
                     this.Owner
@@ -91,6 +98,13 @@ public sealed class
         ShouldApplyGoldGlow(
             CardModel card)
     {
+        if (
+            !this.IsMutable
+        )
+        {
+            return false;
+        }
+
         var best =
             GetBestBloodCard(
                 this.Owner
@@ -112,6 +126,13 @@ public sealed class
     {
         get
         {
+            if (
+                !this.IsMutable
+            )
+            {
+                yield break;
+            }
+
             var preview =
                 GetPreviewBloodCard(
                     this.Owner
@@ -151,9 +172,6 @@ public sealed class
             return;
         }
 
-        // -----------------------------
-        // DAMAGE
-        // -----------------------------
         await DamageCmd
             .Attack(
                 this
@@ -174,9 +192,6 @@ public sealed class
                 ctx
             );
 
-        // -----------------------------
-        // FIND TARGET CARD
-        // -----------------------------
         var targetCard =
             GetBestBloodCard(
                 this.Owner
@@ -188,10 +203,6 @@ public sealed class
         {
             return;
         }
-
-        // -----------------------------
-        // PLAY CARD
-        // -----------------------------
 
         await CardCmd
             .AutoPlay(
@@ -219,8 +230,15 @@ public sealed class
     // -------------------------------------------------
     private static bool
         HasValidTarget(
-            Player owner)
+            Player? owner)
     {
+        if (
+            owner == null
+        )
+        {
+            return false;
+        }
+
         return
             PileType
                 .Draw
@@ -230,21 +248,27 @@ public sealed class
                 .Cards
                 .Any(
                     c =>
-                        c.Tags
-                            .Contains(
-                                ForsakenTags
-                                    .Blood
-                            )
+                        c.Tags.Contains(
+                            ForsakenTags
+                                .Blood
+                        )
                 );
     }
 
     // -------------------------------------------------
-    // ACTUAL GAMEPLAY TARGET
+    // GAMEPLAY TARGET
     // -------------------------------------------------
     private static CardModel?
         GetBestBloodCard(
-            Player owner)
+            Player? owner)
     {
+        if (
+            owner == null
+        )
+        {
+            return null;
+        }
+
         var bloodCards =
             PileType
                 .Draw
@@ -254,11 +278,10 @@ public sealed class
                 .Cards
                 .Where(
                     c =>
-                        c.Tags
-                            .Contains(
-                                ForsakenTags
-                                    .Blood
-                            )
+                        c.Tags.Contains(
+                            ForsakenTags
+                                .Blood
+                        )
                 )
                 .ToList();
 
@@ -274,8 +297,7 @@ public sealed class
             bloodCards
                 .Max(
                     c =>
-                        c
-                            .EnergyCost
+                        c.EnergyCost
                             .GetResolved()
                 );
 
@@ -283,21 +305,17 @@ public sealed class
             bloodCards
                 .Where(
                     c =>
-                        c
-                            .EnergyCost
+                        c.EnergyCost
                             .GetResolved()
-                        ==
-                        highestCost
+                        == highestCost
                 )
                 .ToList();
 
-        // Prefer upgraded
         var upgraded =
             highest
                 .Where(
                     c =>
-                        c
-                            .IsUpgraded
+                        c.IsUpgraded
                 )
                 .ToList();
 
@@ -309,7 +327,7 @@ public sealed class
         var combatState =
             owner
                 .Creature
-                .CombatState;
+                ?.CombatState;
 
         if (
             combatState == null
@@ -329,12 +347,19 @@ public sealed class
     }
 
     // -------------------------------------------------
-    // STABLE PREVIEW FOR HOVER
+    // HOVER PREVIEW
     // -------------------------------------------------
     private static CardModel?
         GetPreviewBloodCard(
-            Player owner)
+            Player? owner)
     {
+        if (
+            owner == null
+        )
+        {
+            return null;
+        }
+
         return
             PileType
                 .Draw
@@ -344,22 +369,19 @@ public sealed class
                 .Cards
                 .Where(
                     c =>
-                        c.Tags
-                            .Contains(
-                                ForsakenTags
-                                    .Blood
-                            )
+                        c.Tags.Contains(
+                            ForsakenTags
+                                .Blood
+                        )
                 )
                 .OrderByDescending(
                     c =>
-                        c
-                            .EnergyCost
+                        c.EnergyCost
                             .GetResolved()
                 )
                 .ThenByDescending(
                     c =>
-                        c
-                            .IsUpgraded
+                        c.IsUpgraded
                 )
                 .FirstOrDefault();
     }

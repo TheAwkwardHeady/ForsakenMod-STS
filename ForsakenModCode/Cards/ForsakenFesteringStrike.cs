@@ -37,7 +37,7 @@ public sealed class
         : base(
             2,
             CardType.Attack,
-            CardRarity.Uncommon,
+            CardRarity.Common,
             TargetType.AnyEnemy)
     {
     }

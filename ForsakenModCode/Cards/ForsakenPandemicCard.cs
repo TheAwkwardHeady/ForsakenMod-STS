@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
 using ForsakenMod.ForsakenModCode.Powers;
+using MegaCrit.Sts2.Core.HoverTips;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -28,16 +29,18 @@ public sealed class
     // -------------------------------------------------
     // KEYWORDS
     // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
+    protected override
+        IEnumerable<IHoverTip>
+        ExtraHoverTips
     {
         get
         {
-
             yield return
-                ForsakenKeywords
-                    .Virulent;
+                HoverTipFactory
+                    .FromKeyword(
+                        ForsakenKeywords
+                            .Virulent
+                    );
         }
     }
     // -------------------------------------------------

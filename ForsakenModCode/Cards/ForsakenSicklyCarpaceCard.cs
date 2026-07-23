@@ -49,6 +49,7 @@ public sealed class
                     .Plagued;
         }
     }
+    
 
     // -------------------------------------------------
     // VARIABLES
@@ -75,6 +76,7 @@ public sealed class
             PlayerChoiceContext ctx,
             CardPlay play)
     {
+        
         var creature =
             this.Owner
                 ?.Creature;
@@ -98,14 +100,7 @@ public sealed class
                 play
             );
 
-        // ------------------
-        // PLAGUED
-        // ------------------
-        await PlaguedHelper
-            .TriggerIfPlagued(
-                ctx,
-                this
-            );
+
     }
 
     // -------------------------------------------------

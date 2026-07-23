@@ -1,9 +1,7 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Localization.DynamicVars;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
 
@@ -11,12 +9,8 @@ public sealed class
     ForsakenAllWillServePower
     : ForsakenModPower
 {
-    private const string
-        DeathsLeftKey =
-            "DeathsLeft";
-
-    private const int
-        BaseDeaths =
+    public const int
+        DeathThreshold =
             3;
 
     public override
@@ -29,36 +23,23 @@ public sealed class
 
     // -------------------------------------------------
     // DISPLAY
-    // SHOW COUNTDOWN
+    // SHOW PROGRESS
     // -------------------------------------------------
     public override int
         DisplayAmount
         =>
         this
-            .DynamicVars[
-                DeathsLeftKey
-            ]
-            .IntValue;
-
-    public bool
-        IsInstanced
-        => true;
+            .GetInternalData<Data>()
+            .GhoulDeaths;
 
     // -------------------------------------------------
-    // VARIABLES
+    // INTERNAL DATA
     // -------------------------------------------------
-    protected override
-        IEnumerable<DynamicVar>
-        CanonicalVars
+    protected override object
+        InitInternalData()
     {
-        get
-        {
-            yield return
-                new DynamicVar(
-                    DeathsLeftKey,
-                    BaseDeaths
-                );
-        }
+        return
+            new Data();
     }
 
     // -------------------------------------------------
@@ -68,30 +49,26 @@ public sealed class
         OnGhoulDeath(
             PlayerChoiceContext ctx)
     {
-        // ------------------
-        // COUNT DOWN
-        // ------------------
-        this
-            .DynamicVars[
-                DeathsLeftKey
-            ]
-            .BaseValue--;
+        var data =
+            this
+                .GetInternalData<Data>();
 
-        this
-            .InvokeDisplayAmountChanged();
+        // ------------------
+        // COUNT DEATHS
+        // ------------------
+        data.GhoulDeaths++;
 
         // ------------------
         // NOT READY
         // ------------------
         if (
-            this
-                .DynamicVars[
-                    DeathsLeftKey
-                ]
-                .IntValue
-            > 0
+            data.GhoulDeaths
+            < DeathThreshold
         )
         {
+            this
+                .InvokeDisplayAmountChanged();
+
             return;
         }
 
@@ -106,19 +83,26 @@ public sealed class
         );
 
         // ------------------
-        // RESET
+        // RESET COUNTER
         // ------------------
-        this
-            .DynamicVars[
-                DeathsLeftKey
-            ]
-            .BaseValue =
-                BaseDeaths;
+        data.GhoulDeaths
+            %=
+            DeathThreshold;
 
         this
             .InvokeDisplayAmountChanged();
 
         await Task
             .CompletedTask;
+    }
+
+    // -------------------------------------------------
+    // INTERNAL DATA
+    // -------------------------------------------------
+    private sealed class
+        Data
+    {
+        public int
+            GhoulDeaths;
     }
 }

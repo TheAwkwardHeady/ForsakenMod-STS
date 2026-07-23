@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Models;
 
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Powers;
+using Godot;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
@@ -138,7 +139,9 @@ public static class PlaguedHelper
                     newCard
                 );
         }
-
+        GD.Print(
+            $"CREATING PLAGUE: {template.GetType().Name}"
+        );
         await CardPileCmd
             .AddGeneratedCardToCombat(
                 newCard,
@@ -441,12 +444,6 @@ public static class PlaguedHelper
             CardKeyword keyword)
     {
         return
-            card
-                .Keywords
-                .Contains(
-                    keyword
-                )
-            ||
             card
                 .CanonicalKeywords
                 .Contains(

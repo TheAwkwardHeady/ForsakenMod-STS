@@ -1,16 +1,18 @@
-﻿using HarmonyLib;
-using Godot;
+﻿using System.Threading;
+using System.Threading.Tasks;
+
+using HarmonyLib;
+
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Hooks;
-using MegaCrit.Sts2.Core.Models;
 
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
-using ForsakenMod.ForsakenModCode.Powers;
-using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Models;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
@@ -22,7 +24,6 @@ namespace ForsakenMod.ForsakenModCode.Patches;
     typeof(Hook),
     nameof(Hook.AfterCardDrawn)
 )]
-
 public static class
     ForsakenAfterCardDrawnPatch
 {
@@ -49,34 +50,32 @@ public static class
     {
         var owner =
             card.Owner;
-        
 
-        // ------------------
-        // VIRULENT
-        // ------------------
         if (
-            card
-                .Keywords
-                .Contains(
-                    ForsakenKeywords
-                        .Virulent
-                )
-            ||
-            card
-                .CanonicalKeywords
-                .Contains(
-                    ForsakenKeywords
-                        .Virulent
-                )
+            owner == null
         )
         {
+            return;
+        }
 
+        bool isVirulent =
+            card.Keywords.Contains(
+                ForsakenKeywords
+                    .Virulent
+            )
+            ||
+            card.CanonicalKeywords.Contains(
+                ForsakenKeywords
+                    .Virulent
+            );
 
-            // ------------------
-            // TRACK TRIGGER
-            // ------------------
-            VirulentTrackerHelper
-                .MarkTriggered();
+// ------------------
+// VIRULENT
+// ------------------
+        if (
+            isVirulent
+        )
+        {
 
             TaskHelper
                 .RunSafely(
@@ -88,7 +87,9 @@ public static class
             return;
         }
 
-
+        // ------------------
+        // NORMAL UI REFRESH
+        // ------------------
         ForsakenUIHelper
             .Refresh(
                 owner
@@ -97,102 +98,114 @@ public static class
         GhoulUiHelper
             .Refresh();
     }
+// =====================================================
+// VIRULENT AUTO-PLAY FLOW
+// =====================================================
+private static async Task
+    AutoPlayAndRefresh(
+        CardModel card)
+{
+    await VirulentSemaphore
+        .WaitAsync();
 
-    // =====================================================
-    // VIRULENT AUTO-PLAY FLOW
-    // =====================================================
-    private static async Task
-        AutoPlayAndRefresh(
-            CardModel card)
+    try
     {
-        await VirulentSemaphore
-            .WaitAsync();
+        var owner =
+            card.Owner;
+        
 
-        try
+        // ------------------
+        // CARD MOVED?
+        // ------------------
+        if (
+            card.Pile?.Type
+            != PileType.Hand
+        )
         {
-            var owner =
-                card.Owner;
-            
-            if (
-                card.Pile?.Type
-                !=
-                PileType.Hand
-            )
-            {
-                return;
-            }
+            return;
+        }
 
-            card.ExhaustOnNextPlay =
-                true;
-            
-            await CardPileCmd
-                .Add(
-                    card,
-                    PileType.Play
-                );
-            
-            await CardCmd
-                .AutoPlay(
-                    new ThrowingPlayerChoiceContext(),
-                    card,
-                    null
-                );
-            
-            var creature =
-                owner
-                    .Creature;
+        // ------------------
+        // LET DRAW FINISH
+        // ------------------
+        await Cmd
+            .CustomScaledWait(
+                0.05f,
+                0.10f
+            );
 
-            foreach (
-                var power
-                in creature
-                    .Powers
-                    .OfType<
-                        ForsakenPandemicPower>()
-            )
-            {
-                await power
-                    .OnVirulentPlayed(
-                        new ThrowingPlayerChoiceContext(),
-                        card
-                    );
-            }
+        // Card may have moved
+        // during the wait.
+        if (
+            card.Pile?.Type
+            != PileType.Hand
+        )
+        {
+            return;
+        }
 
-            // ------------------
-            // CHECK COMBAT END
-            // ------------------
-            await CombatManager
+        // ------------------
+        // EXHAUST AFTER PLAY
+        // ------------------
+        card.ExhaustOnNextPlay =
+            true;
+
+        // ------------------
+        // AUTO PLAY
+        // ------------------
+        await CardCmd
+            .AutoPlay(
+                new ThrowingPlayerChoiceContext(),
+                card,
+                null
+            );
+
+        // ------------------
+        // CHECK COMBAT END
+        // ------------------
+        await CombatManager
+            .Instance
+            .CheckWinCondition();
+
+        if (
+            !CombatManager
                 .Instance
-                .CheckWinCondition();
-
-            if (
-                !CombatManager
-                    .Instance
-                    .IsInProgress
-            )
-            {
-                return;
-            }
-            
-            await CardPileCmd
-                .Draw(
-                    new ThrowingPlayerChoiceContext(),
-                    1,
-                    owner
-                );
-
-
-            ForsakenUIHelper
-                .Refresh(
-                    owner
-                );
-
-            GhoulUiHelper
-                .Refresh();
-        }
-        finally
+                .IsInProgress
+        )
         {
-            VirulentSemaphore
-                .Release();
+            return;
         }
+
+        // ------------------
+        // REPLACEMENT DRAW
+        // ------------------
+        await CardPileCmd
+            .Draw(
+                new ThrowingPlayerChoiceContext(),
+                1,
+                owner
+            );
+        
+        bool isVirulent =
+            card.Keywords.Contains(
+                ForsakenKeywords.Virulent
+            );
+
+        // ------------------
+        // UI
+        // ------------------
+        ForsakenUIHelper
+            .Refresh(
+                owner
+            );
+
+        GhoulUiHelper
+            .Refresh();
     }
+    finally
+    {
+        VirulentSemaphore
+            .Release();
+    }
+}
 }

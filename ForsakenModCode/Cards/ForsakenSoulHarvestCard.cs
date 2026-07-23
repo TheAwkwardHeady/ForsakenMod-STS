@@ -20,7 +20,7 @@ public sealed class
 
     private const int
         UpgradeEnergy =
-            1;
+            3;
 
     private const int
         BaseDraw =
@@ -28,7 +28,7 @@ public sealed class
 
     private const int
         UpgradeDraw =
-            1;
+            3;
 
     public
         ForsakenSoulHarvestCard()
@@ -165,6 +165,19 @@ public sealed class
                     .BaseValue,
                 this.Owner
             );
+    }
+    public override
+        IEnumerable<CardKeyword>
+        CanonicalKeywords
+    {
+        get
+        {
+            {
+                yield return
+                    CardKeyword
+                        .Exhaust;
+            }
+        }
     }
 
     // -------------------------------------------------

@@ -1,47 +1,35 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 
-using HarmonyLib;
+using BaseLib.Abstracts;
 
-using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Hooks;
 
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Powers;
 
-namespace ForsakenMod.ForsakenModCode.Patches;
+namespace ForsakenMod.ForsakenModCode.Models;
 
-// =====================================================
-// AFTER CARD PLAYED
-// PLAGUED + PANDEMIC + UI
-// =====================================================
-[HarmonyPatch(
-    typeof(Hook),
-    nameof(Hook.AfterCardPlayed)
-)]
-public static class
-    ForsakenAfterCardPlayedPatch
+public sealed class
+    ForsakenCardPlayedModel
+    : CustomSingletonModel
 {
-    [HarmonyPostfix]
-    public static void
-        Postfix(
-            ICombatState combatState,
-            PlayerChoiceContext choiceContext,
-            CardPlay cardPlay)
+    public
+        ForsakenCardPlayedModel()
+        : base(
+            receiveCombatHooks: true,
+            receiveRunHooks: false)
     {
-        _ =
-            PostfixImpl(
-                choiceContext,
-                cardPlay
-            );
     }
 
-    private static async Task
-        PostfixImpl(
-            PlayerChoiceContext choiceContext,
+    // -------------------------------------------------
+    // CARD PLAYED
+    // -------------------------------------------------
+    public override async Task
+        AfterCardPlayed(
+            PlayerChoiceContext ctx,
             CardPlay cardPlay)
     {
         var card =
@@ -58,65 +46,72 @@ public static class
             card.Owner;
 
         var creature =
-            player.Creature;
+            player?.Creature;
+
+        if (
+            player == null
+            || creature == null
+        )
+        {
+            return;
+        }
 
         // ------------------
         // PLAGUED
+        // Runtime keywords
+        // supported (Rotten Touch)
         // ------------------
-        bool isPlagued =
+        if (
             card.Keywords.Contains(
                 ForsakenKeywords.Plagued
             )
-            ||
-            card.CanonicalKeywords.Contains(
-                ForsakenKeywords.Plagued
-            );
-
-        if (
-            isPlagued
         )
         {
             await PlaguedHelper
                 .TriggerIfPlagued(
-                    choiceContext,
+                    ctx,
                     card
                 );
         }
 
         // ------------------
-        // PANDEMIC
-        // ON VIRULENT PLAY
+        // VIRULENT
+        // Runtime keywords
+        // supported (Rotten Touch)
         // ------------------
-        bool isVirulent =
+        if (
             card.Keywords.Contains(
                 ForsakenKeywords.Virulent
             )
-            ||
-            card.CanonicalKeywords.Contains(
-                ForsakenKeywords.Virulent
-            );
-
-        if (
-            isVirulent
         )
         {
-            foreach (
-                var power
-                in creature.Powers
+            // Blood Boil tracking
+            VirulentTrackerHelper
+                .MarkTriggered();
+
+            // Pandemic
+            var pandemicPowers =
+                creature
+                    .Powers
                     .OfType<
                         ForsakenPandemicPower>()
+                    .ToList();
+
+            foreach (
+                var power
+                in pandemicPowers
             )
             {
                 await power
                     .OnVirulentPlayed(
-                        choiceContext,
+                        ctx,
                         card
                     );
             }
         }
 
         // ------------------
-        // UI REFRESH
+        // UI
         // ------------------
         ForsakenUIHelper
             .Refresh(

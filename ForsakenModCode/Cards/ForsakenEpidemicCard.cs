@@ -83,119 +83,116 @@ public sealed class
         }
     }
 
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
+  // -------------------------------------------------
+// PLAY
+// -------------------------------------------------
+protected override async Task
+    OnPlay(
+        PlayerChoiceContext ctx,
+        CardPlay play)
+{
+    var owner =
+        this.Owner;
+
+    var creature =
+        owner
+            ?.Creature;
+
+    var combat =
+        this.CombatState;
+
+    if (
+        owner == null
+        ||
+        creature == null
+        ||
+        combat == null
+    )
     {
-        var owner =
-            this.Owner;
+        return;
+    }
 
-        var creature =
-            owner
-                ?.Creature;
-
-        var combat =
-            this.CombatState;
-
-        if (
-            owner == null
-            ||
-            creature == null
-            ||
-            combat == null
+    // ------------------
+    // DISCARD A CARD
+    // ------------------
+    var discarded =
+        (
+            await CardSelectCmd
+                .FromHandForDiscard(
+                    ctx,
+                    owner,
+                    new CardSelectorPrefs(
+                        CardSelectorPrefs
+                            .DiscardSelectionPrompt,
+                        1,
+                        1
+                    ),
+                    c =>
+                        c != this,
+                    this
+                )
         )
-        {
-            return;
-        }
+        .FirstOrDefault();
 
-        // ------------------
-        // DISCARD A CARD
-        // ------------------
-        var discarded =
-            (
-                await CardSelectCmd
-                    .FromHandForDiscard(
-                        ctx,
-                        owner,
-                        new CardSelectorPrefs(
-                            CardSelectorPrefs
-                                .DiscardSelectionPrompt,
-                            1,
-                            1
-                        ),
-                        c =>
-                            c != this,
-                        this
-                    )
+    if (
+        discarded != null
+    )
+    {
+        await CardCmd
+            .Discard(
+                ctx,
+                discarded
+            );
+    }
+
+    // ------------------
+    // SNAPSHOT ENEMIES
+    // ------------------
+    var enemies =
+        combat
+            .GetOpponentsOf(
+                creature
             )
-            .FirstOrDefault();
-
-        if (
-            discarded != null
-        )
-        {
-            await CardCmd
-                .Discard(
-                    ctx,
-                    discarded
-                );
-        }
-
-        // ------------------
-        // APPLY PLAGUES
-        // ------------------
-        var enemies =
-            combat
-                .GetOpponentsOf(
-                    creature
-                );
-
-        foreach (
-            var enemy
-            in enemies
-        )
-        {
-            if (
-                enemy is not
-                {
-                    IsAlive: true
-                }
+            .Where(
+                e => e.IsAlive
             )
-            {
-                continue;
-            }
+            .ToList();
 
-            await PowerCmd
-                .Apply<
-                    NecroticPlaguePower>(
-                    ctx,
-                    enemy,
-                    this
-                        .DynamicVars[
-                            NecroticKey
-                        ]
-                        .IntValue,
-                    creature,
-                    this
-                );
+    // ------------------
+    // APPLY PLAGUES
+    // ------------------
+    foreach (
+        var enemy
+        in enemies
+    )
+    {
+        await PowerCmd
+            .Apply<
+                NecroticPlaguePower>(
+                ctx,
+                enemy,
+                this
+                    .DynamicVars[
+                        NecroticKey
+                    ]
+                    .IntValue,
+                creature,
+                this
+            );
 
-            await PowerCmd
-                .Apply<
-                    EbonPlaguePower>(
-                    ctx,
-                    enemy,
-                    this
-                        .DynamicVars[
-                            EbonKey
-                        ]
-                        .IntValue,
-                    creature,
-                    this
-                );
+        await PowerCmd
+            .Apply<
+                EbonPlaguePower>(
+                ctx,
+                enemy,
+                this
+                    .DynamicVars[
+                        EbonKey
+                    ]
+                    .IntValue,
+                creature,
+                this
+            );
         }
     }
 

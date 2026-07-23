@@ -1,5 +1,7 @@
 ﻿using System.Threading.Tasks;
+
 using ForsakenMod.ForsakenModCode.Character;
+
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -29,15 +31,6 @@ public sealed class
             PlayerChoiceContext ctx,
             CardModel card)
     {
-        if (
-            !card.Keywords.Contains(
-                ForsakenKeywords
-                    .Virulent
-            )
-        )
-        {
-            return;
-        }
 
         this.Flash();
 
