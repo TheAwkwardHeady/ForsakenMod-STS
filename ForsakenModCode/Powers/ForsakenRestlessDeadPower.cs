@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Combat;
@@ -15,6 +16,8 @@ namespace ForsakenMod.ForsakenModCode.Powers;
 public sealed class ForsakenRestlessDeadPower
     : ForsakenModPower
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [ForsakenHoverTips.Raise, ForsakenHoverTips.Ghoul];
+
     // -------------------------------------------------
     // POWER TYPE
     // -------------------------------------------------
@@ -63,7 +66,7 @@ public sealed class ForsakenRestlessDeadPower
                 new GhoulModel(
                     raiseAmount
                 ),
-                new ThrowingPlayerChoiceContext()
+                ForsakenChoiceContext.ForCurrentAction()
             );
 
         await PowerCmd.Remove(

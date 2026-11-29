@@ -61,7 +61,7 @@ public sealed class
                 ForsakenBloodRitePower>(
                 ctx,
                 creature,
-                1,
+                IsUpgraded ? 2 : 1,
                 creature,
                 this
             );

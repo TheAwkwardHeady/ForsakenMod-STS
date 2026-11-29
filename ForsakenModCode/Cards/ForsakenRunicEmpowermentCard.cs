@@ -57,20 +57,12 @@ public sealed class
     // -------------------------------------------------
     // HOVER TIPS
     // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
-    {
-        get
-        {
-            yield return
-                HoverTipFactory
-                    .Static(
-                        StaticHoverTip
-                            .ReplayStatic
-                    );
-        }
-    }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [
+            .. base.ExtraHoverTips,
+            HoverTipFactory.Static(StaticHoverTip.ReplayStatic),
+            HoverTipFactory.FromKeyword(CardKeyword.Ethereal),
+        ];
 
     // -------------------------------------------------
     // PLAY

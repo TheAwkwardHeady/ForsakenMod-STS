@@ -1,4 +1,6 @@
-﻿using MegaCrit.Sts2.Core.Entities.Cards;
+﻿using MegaCrit.Sts2.Core.Hooks;
+using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -32,10 +34,10 @@ public sealed class
             Creature? target,
             bool runGlobalHooks)
     {
-        this.PreviewValue =
-            GetCurrentValue(
-                card
-            );
+        decimal block = GetCurrentValue(card);
+        this.PreviewValue = runGlobalHooks && card.CombatState is { } combat
+            ? Hook.ModifyBlock(combat, card.Owner.Creature, block, ValueProp.Move, card, null, out _)
+            : block;
     }
 
     // -------------------------------------------------

@@ -89,6 +89,9 @@ public sealed class
     {
         get
         {
+            foreach (var tip in base.ExtraHoverTips)
+                yield return tip;
+
             yield return
                 HoverTipFactory
                     .Static(
@@ -117,13 +120,8 @@ public sealed class
             return;
         }
 
-        decimal blockAmount =
-            this
-                .DynamicVars[
-                    InevitabilityBlockVar
-                        .Key
-                ]
-                .IntValue;
+        var blockVar = (InevitabilityBlockVar)DynamicVars[InevitabilityBlockVar.Key];
+        decimal blockAmount = blockVar.GetBlockAmount(this);
 
         if (
             blockAmount <= 0

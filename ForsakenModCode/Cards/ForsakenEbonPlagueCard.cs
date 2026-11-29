@@ -49,6 +49,9 @@ public sealed class ForsakenEbonPlagueCard : PlagueCard
     {
         get
         {
+            foreach (var tip in base.ExtraHoverTips)
+                yield return tip;
+
             yield return HoverTipFactory.FromPower<EbonPlaguePower>();
         }
     }

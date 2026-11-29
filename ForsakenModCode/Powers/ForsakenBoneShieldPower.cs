@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -13,6 +14,8 @@ public sealed class
     ForsakenBoneShieldPower
     : ForsakenModPower
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.Static(StaticHoverTip.Block)];
+
     public override
         PowerType Type
         => PowerType.Buff;

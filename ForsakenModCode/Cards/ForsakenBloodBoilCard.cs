@@ -1,14 +1,15 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Models;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -93,149 +94,19 @@ public sealed class
         }
     }
 
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        var owner =
-            this.Owner;
-
-        if (
-            owner == null
-        )
-        {
-            return;
-        }
-
-        // ------------------
-        // INITIAL HIT
-        // ------------------
-        await HitAllEnemies(
-            ctx
-        );
-
-        // ------------------
-        // RESET TRACKER
-        // ------------------
-        VirulentTrackerHelper
-            .Reset();
-
-        // ------------------
-        // CHAIN LOOP
-        // ------------------
-        while (true)
-        {
-            // DRAW
-            await CardPileCmd
-                .Draw(
-                    ctx,
-                    1,
-                    owner
-                );
-
-            // ------------------
-            // LET VIRULENT
-            // RESOLVE
-            // ------------------
-            await Cmd
-                .CustomScaledWait(
-                    0.15f,
-                    0.25f
-                );
-
-            int triggers =
-                VirulentTrackerHelper
-                    .GetTriggers();
-
-            if (
-                triggers <= 0
-            )
-            {
-                break;
-            }
-
-            // ------------------
-            // RESET BEFORE LOOP
-            // ------------------
-            VirulentTrackerHelper
-                .Reset();
-
-            // ------------------
-            // DAMAGE PER TRIGGER
-            // ------------------
-            for (
-                int i = 0;
-                i < triggers;
-                i++
-            )
-            {
-                await HitAllEnemies(
-                    ctx
-                );
-            }
-
-            await Cmd
-                .CustomScaledWait(
-                    0.1f,
-                    0.2f
-                );
-        }
+        await HitAllEnemies(context, play);
+        if (Owner.Creature.IsAlive && !CombatManager.Instance.IsOverOrEnding)
+            await ForsakenKeywordModel.DrawForBloodBoil(context, Owner, () => HitAllEnemies(context, play));
     }
 
-    // -------------------------------------------------
-    // DAMAGE
-    // SIMULTANEOUS AOE
-    // -------------------------------------------------
-    private async Task
-        HitAllEnemies(
-            PlayerChoiceContext ctx)
+    private async Task HitAllEnemies(PlayerChoiceContext context, CardPlay play)
     {
-        var combat =
-            this.CombatState;
-
-        var creature =
-            this.Owner
-                ?.Creature;
-
-        if (
-            combat == null
-            ||
-            creature == null
-        )
-        {
-            return;
-        }
-
-        await CreatureCmd
-            .Damage(
-                new BlockingPlayerChoiceContext(),
-                combat
-                    .HittableEnemies,
-                this
-                    .DynamicVars
-                    .Damage
-                    .BaseValue,
-                DamageProps,
-                creature,
-                null
-            );
+        if (CombatState is { } combat && Owner.Creature.IsAlive && !CombatManager.Instance.IsOverOrEnding)
+            await CreatureCmd.Damage(context, combat.HittableEnemies, DynamicVars.Damage.BaseValue,
+                DamageProps, Owner.Creature, this, play);
     }
 
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
-    protected override void
-        OnUpgrade()
-    {
-        this
-            .DynamicVars
-            .Damage
-            .UpgradeValueBy(
-                UpgradeDamage
-            );
-    }
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(UpgradeDamage);
 }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Character;
@@ -17,6 +18,10 @@ public sealed class
     ForsakenCorpseExplodeCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Ghoul];
+
+
     private const int
         BaseRaise =
            4;

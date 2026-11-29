@@ -1,7 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -18,6 +21,10 @@ public sealed class
     ForsakenPlagueBurstCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, .. ForsakenHoverTips.PlagueDebuffs];
+
+
     private const string
         SplashDamageKey =
             "Splash";
@@ -61,96 +68,27 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        if (
-            play.Target
-            is not
-            {
-                IsAlive: true
-            } target
-        )
-        {
+        if (play.Target is not { IsAlive: true } target || CombatState is not { } combat)
             return;
-        }
 
-        var combat =
-            this.CombatState;
+        var creature = Owner.Creature;
+        int plagueStacks = target.Powers.OfType<PlaguePower>().Sum(power => power.Amount);
+        decimal splashDamage = DynamicVars[SplashDamageKey].BaseValue * plagueStacks;
 
-        if (
-            combat == null
-        )
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .FromCard(this, play)
+            .Targeting(target)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(ctx);
+
+        if (splashDamage > 0 && creature.IsAlive && creature.CombatState == combat
+            && !CombatManager.Instance.IsOverOrEnding)
         {
-            return;
+            await CreatureCmd.Damage(ctx, combat.HittableEnemies, splashDamage,
+                ValueProp.Move | ValueProp.Unpowered, creature, this, play);
         }
-        // -----------------------------
-        // COUNT TOTAL
-        // PLAGUE STACKS
-        // -----------------------------
-        int plagueStacks =
-            target
-                .Powers
-                .OfType<
-                    PlaguePower>()
-                .Sum(
-                    p =>
-                        (int)
-                        p.Amount
-                );
-        
-        // -----------------------------
-        // SPLASH DAMAGE
-        // UNPOWERED
-        // -----------------------------
-        decimal splashDamage =
-            this
-                .DynamicVars[
-                    SplashDamageKey
-                ]
-                .BaseValue
-            *
-            plagueStacks;
-
-        await CreatureCmd
-            .Damage(
-                ctx,
-                combat
-                    .HittableEnemies,
-                splashDamage,
-                ValueProp.Move
-                |
-                ValueProp.Unpowered,
-                this.Owner
-                    ?.Creature,
-                this
-            );
-        // -----------------------------
-        // PRIMARY HIT
-        // -----------------------------
-        await DamageCmd
-            .Attack(
-                this
-                    .DynamicVars
-                    .Damage
-                    .BaseValue
-            )
-            .FromCard(
-                this
-            )
-            .Targeting(
-                target
-            )
-            .WithHitFx(
-                "vfx/vfx_attack_slash"
-            )
-            .Execute(
-                ctx
-            );
-
-      
     }
 
     // -------------------------------------------------
@@ -171,7 +109,7 @@ public sealed class
                 SplashDamageKey
             ]
             .UpgradeValueBy(
-                4
+                2
             );
     }
 }

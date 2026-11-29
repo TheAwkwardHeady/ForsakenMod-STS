@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -16,6 +17,10 @@ public sealed class
     ForsakenGhoulCallCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Ghoul, EnergyHoverTip];
+
+
     private const int
         BaseRaise =
             6;

@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using System.Collections.Generic;
 using ForsakenMod.ForsakenModCode.Character;
 
@@ -14,6 +14,8 @@ public abstract class PlagueCard : ForsakenModCard
         : base(cost, type, rarity, target)
     {
     }
+
+    protected override HashSet<CardTag> CanonicalTags => [ForsakenTags.Plague];
 
     public override IEnumerable<CardKeyword> CanonicalKeywords
     {

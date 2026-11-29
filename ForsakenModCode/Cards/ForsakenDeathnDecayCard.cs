@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -17,6 +17,10 @@ public sealed class
     ForsakenDeathnDecayCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Empower];
+
+
     private const int
         BaseEmpower =
             2;
@@ -128,33 +132,11 @@ public sealed class
             +
             totalCost;
 
-        // ------------------
-        // HIT ALL
-        // ------------------
-        foreach (
-            var enemy
-            in combat
-                .HittableEnemies
-                .ToList()
-        )
-        {
-            await DamageCmd
-                .Attack(
-                    damage
-                )
-                .FromCard(
-                    this
-                )
-                .Targeting(
-                    enemy
-                )
-                .WithHitFx(
-                    "vfx/vfx_attack_slash"
-                )
-                .Execute(
-                    ctx
-                );
-        }
+        await DamageCmd.Attack(damage)
+            .FromCard(this, play)
+            .TargetingAllOpponents(combat)
+            .WithHitFx("vfx/vfx_attack_slash")
+            .Execute(ctx);
     }
 
     // -------------------------------------------------

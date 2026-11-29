@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -8,7 +8,6 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -17,6 +16,9 @@ public sealed class
     ForsakenSicklyCarapaceCard
     : ForsakenModCard
 {
+    public override bool GainsBlock => true;
+
+
     private const int
         BaseBlock =
             8;
@@ -96,15 +98,6 @@ public sealed class
                     .DynamicVars
                     .Block,
                 play
-            );
-
-        // ------------------
-        // PLAGUED
-        // ------------------
-        await PlaguedHelper
-            .TriggerIfPlagued(
-                ctx,
-                this
             );
     }
 

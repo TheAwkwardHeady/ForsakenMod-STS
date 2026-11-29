@@ -95,7 +95,7 @@ public sealed class
                 );
 
         if (
-            hitCount <= 0
+            hitCount <= 0 || !target.IsAlive
         )
         {
             return;
@@ -115,7 +115,8 @@ public sealed class
                 hitCount
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target

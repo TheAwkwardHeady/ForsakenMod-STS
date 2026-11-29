@@ -1,407 +1,59 @@
-﻿using Godot;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
-
-using MegaCrit.Sts2.Core.Nodes.Rooms;
+using Godot;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
 public static class GhoulAnimationHelper
 {
-    // -------------------------------------------------
-    // ATTACK
-    // -------------------------------------------------
-public static async Task
-    PlayAttack(
-        Guid ghoulId,
-        Creature owner,
-        int damage)
-{
-    var room =
-        NCombatRoom.Instance;
+    internal const string LeavingMeta = "forsaken_ghoul_leaving";
 
-    if (room == null)
-        return;
-
-    // -----------------------------
-    // GHOUL NODE
-    // -----------------------------
-    var ghoulNode =
-        GetGhoulNode(
-            ghoulId,
-            owner
-        );
-
-    if (
-        ghoulNode == null
-        || !GodotObject
-            .IsInstanceValid(
-                ghoulNode
-            )
-    )
+    public static void PlayAttack(Guid ghoulId, Creature owner, Creature target)
     {
-        return;
-    }
-
-    // -----------------------------
-    // TARGET
-    // -----------------------------
-    var combat =
-        owner.CombatState;
-
-    if (combat == null)
-        return;
-
-    var target =
-        combat
-            .GetOpponentsOf(
-                owner
-            )
-            .FirstOrDefault(
-                e => e.IsHittable
-            );
-
-    var startPos =
-        ghoulNode
-            .GlobalPosition;
-
-    Vector2 targetPos =
-        startPos;
-
-    if (target != null)
-    {
-        var targetNode =
-            room.GetCreatureNode(
-                target
-            );
-
-        if (targetNode != null)
-        {
-            targetPos =
-                targetNode
-                    .GlobalPosition
-                + new Vector2(
-                    0,
-                    -60
-                );
-        }
-    }
-
-    // -----------------------------
-    // LEAP
-    // -----------------------------
-    var leapTween =
-        ghoulNode
-            .CreateTween();
-
-    leapTween
-        .TweenProperty(
-            ghoulNode,
-            "global_position",
-            targetPos,
-            0.22f
-        )
-        .SetTrans(
-            Tween
-                .TransitionType
-                .Back
-        )
-        .SetEase(
-            Tween
-                .EaseType
-                .Out
-        );
-
-    if (
-        !GodotObject
-            .IsInstanceValid(
-                ghoulNode
-            )
-    )
-    {
-        return;
-    }
-
-    await ghoulNode
-        .ToSignal(
-            leapTween,
-            "finished"
-        );
-
-    // -----------------------------
-    // EXPLOSION
-    // -----------------------------
-    var explodeTween =
-        ghoulNode
-            .CreateTween();
-
-    explodeTween
-        .SetParallel(
-            true
-        );
-
-    // flash bright
-    explodeTween
-        .TweenProperty(
-            ghoulNode,
-            "modulate",
-            Colors.White,
-            0.04f
-        );
-
-    // expand
-    explodeTween
-        .TweenProperty(
-            ghoulNode,
-            "scale",
-            new Vector2(
-                1.6f,
-                1.6f
-            ),
-            0.12f
-        );
-
-    // fade out
-    explodeTween
-        .TweenProperty(
-            ghoulNode,
-            "modulate:a",
-            0f,
-            0.12f
-        );
-
-    if (
-        !GodotObject
-            .IsInstanceValid(
-                ghoulNode
-            )
-    )
-    {
-        return;
-    }
-
-    await ghoulNode
-        .ToSignal(
-            explodeTween,
-            "finished"
-        );
-
-    // -----------------------------
-    // REMOVE NODE
-    // -----------------------------
-    if (
-        GodotObject
-            .IsInstanceValid(
-                ghoulNode
-            )
-    )
-    {
-        ghoulNode
-            .QueueFree();
-    }
-}
-
-    // -------------------------------------------------
-    // CONSUME
-    // -------------------------------------------------
-    public static async Task PlayConsume(
-        Guid ghoulId,
-        Creature owner)
-    {
-        var ghoulNode =
-            GetGhoulNode(
-                ghoulId,
-                owner
-            );
-
-        if (
-            ghoulNode == null
-            || !GodotObject
-                .IsInstanceValid(
-                    ghoulNode
-                )
-        )
-        {
+        var room = NCombatRoom.Instance;
+        var node = FindGhoulNode(room, ghoulId, owner);
+        if (node == null)
             return;
-        }
 
-        var tween =
-            ghoulNode
-            .CreateTween();
+        var targetNode = room?.GetCreatureNode(target);
+        var targetPosition = targetNode == null
+            ? node.GlobalPosition
+            : targetNode.GlobalPosition + new Vector2(0, -60);
 
-        tween
-            .SetParallel(
-                true
-            );
+        node.SetMeta(LeavingMeta, true);
+        var tween = node.CreateTween();
+        tween.TweenProperty(node, "global_position", targetPosition, 0.22f)
+            .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        tween.TweenProperty(node, "scale", new Vector2(1.6f, 1.6f), 0.12f);
+        tween.Parallel().TweenProperty(node, "modulate:a", 0f, 0.12f);
+        tween.TweenCallback(Callable.From(node.QueueFree));
+    }
 
-        // purple necrotic tint
-        tween
-            .TweenProperty(
-                ghoulNode,
-                "modulate",
-                new Color(
-                    0.7f,
-                    0.25f,
-                    1f
-                ),
-                0.12f
-            );
-
-        // sink underground
-        tween
-            .TweenProperty(
-                ghoulNode,
-                "position",
-                ghoulNode
-                .Position
-                + new Vector2(
-                    0,
-                    100
-                ),
-                0.28f
-            );
-
-        // fade out
-        tween
-            .TweenProperty(
-                ghoulNode,
-                "modulate:a",
-                0f,
-                0.28f
-            );
-
-        // slight shrink
-        tween
-            .TweenProperty(
-                ghoulNode,
-                "scale",
-                new Vector2(
-                    0.85f,
-                    0.85f
-                ),
-                0.25f
-            );
-        if (!GodotObject.IsInstanceValid(
-                ghoulNode))
-        {
+    public static void PlayConsume(Guid ghoulId, Creature owner)
+    {
+        var node = FindGhoulNode(NCombatRoom.Instance, ghoulId, owner);
+        if (node == null)
             return;
-        }
-        await ghoulNode
-            .ToSignal(
-                tween,
-                "finished"
-            );
+
+        node.SetMeta(LeavingMeta, true);
+        var tween = node.CreateTween().SetParallel(true);
+        tween.TweenProperty(node, "modulate", new Color(0.7f, 0.25f, 1f, 0f), 0.28f);
+        tween.TweenProperty(node, "position", node.Position + new Vector2(0, 100), 0.28f);
+        tween.TweenProperty(node, "scale", new Vector2(0.85f, 0.85f), 0.25f);
+        tween.Chain().TweenCallback(Callable.From(node.QueueFree));
     }
 
-    // -------------------------------------------------
-    // FIND GHOUL NODE
-    // -------------------------------------------------
-    private static Node2D?
-        GetGhoulNode(
-            Guid ghoulId,
-            Creature owner)
+    private static Node2D? FindGhoulNode(NCombatRoom? room, Guid id, Creature owner)
     {
-        var ghoulLayer =
-            GetGhoulLayer(
-                owner
-            );
-
-        if (ghoulLayer == null)
+        var creature = room?.GetCreatureNode(owner);
+        if (creature == null)
             return null;
 
-        return ghoulLayer
-            .GetChildren()
-            .OfType<Node2D>()
-            .FirstOrDefault(
-                n =>
-                    n.HasMeta(
-                        "ghoul_id"
-                    )
-                    && n
-                    .GetMeta(
-                        "ghoul_id"
-                    )
-                    .AsString()
-                    == ghoulId
-                    .ToString()
-            );
-    }
-
-    // -------------------------------------------------
-    // FIND GHOUL LAYER
-    // -------------------------------------------------
-    private static Node2D?
-        GetGhoulLayer(
-            Creature owner)
-    {
-        var room =
-            NCombatRoom.Instance;
-
-        if (room == null)
+        var layer = GhoulUiHelper.FindGhoulLayer(creature);
+        if (!GodotObject.IsInstanceValid(layer))
             return null;
-
-        var playerNode =
-            room.GetCreatureNode(
-                owner
-            );
-
-        if (playerNode == null)
-            return null;
-
-        var anchor =
-            FindGhoulAnchor(
-                playerNode
-            );
-
-        if (anchor == null)
-            return null;
-
-        return anchor
-            .GetNodeOrNull<
-                Node2D>(
-                "GhoulLayer"
-            );
-    }
-
-    // -------------------------------------------------
-    // FIND GHOUL ANCHOR
-    // -------------------------------------------------
-    private static Node2D?
-        FindGhoulAnchor(
-            Node root)
-    {
-        if (
-            root.Name
-            .ToString()
-            .Contains(
-                "GhoulAnchor"
-            )
-            && root
-            is Node2D n
-        )
-        {
-            return n;
-        }
-
-        foreach (
-            Node child
-            in root
-            .GetChildren()
-        )
-        {
-            var found =
-                FindGhoulAnchor(
-                    child
-                );
-
-            if (found != null)
-            {
-                return found;
-            }
-        }
-
-        return null;
+        return layer!.GetChildren().OfType<Node2D>().FirstOrDefault(node => !node.IsQueuedForDeletion()
+            && !node.HasMeta(LeavingMeta) && node.HasMeta("ghoul_id")
+            && node.GetMeta("ghoul_id").AsString() == id.ToString());
     }
 }

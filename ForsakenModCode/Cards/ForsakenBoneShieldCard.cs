@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -14,6 +15,10 @@ public sealed class
     ForsakenBoneShieldCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, HoverTipFactory.Static(StaticHoverTip.Block)];
+
+
     private const string
         BlockKey =
             "Block";

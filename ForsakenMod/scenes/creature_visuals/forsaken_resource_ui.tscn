@@ -1,94 +1,32 @@
-[gd_scene load_steps=2 format=3 uid="uid://q7sl75kcyawh"]
+[gd_scene load_steps=4 format=3 uid="uid://q7sl75kcyawh"]
 
-[ext_resource type="Texture2D" uid="uid://d17jt78cggh8o" path="res://ForsakenMod/images/charui/virulent.png" id="1_q0qor"]
+[ext_resource type="Texture2D" path="res://ForsakenMod/images/charui/virulent.png" id="1_q0qor"]
 
-[node name="ForsakenResourceUI" type="HBoxContainer"]
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -177.0
-offset_bottom = -113.0
-grow_horizontal = 2
-grow_vertical = 0
+[sub_resource type="Shader" id="Shader_green_icon"]
+code = "shader_type canvas_item;
+
+void fragment() {
+    // The bottom-left red badge in the source sprite is replaced by the live pile badge.
+    vec3 source = texture(TEXTURE, UV).rgb;
+    float old_badge = step(0.65, UV.y) * step(UV.x, 0.46);
+    float red = smoothstep(0.02, 0.13, source.r - max(source.g, source.b));
+    COLOR.a *= 1.0 - old_badge * red;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_green_icon"]
+shader = SubResource("Shader_green_icon")
+
+[node name="ForsakenVirulentCounter" type="Control"]
+offset_right = 100.0
+offset_bottom = 100.0
+mouse_filter = 0
+
+[node name="Icon" type="TextureRect" parent="."]
+material = SubResource("ShaderMaterial_green_icon")
+offset_right = 100.0
+offset_bottom = 100.0
 mouse_filter = 2
-theme_override_constants/separation = 1889
-
-[node name="VirulentDrawContainer" type="Control" parent="."]
-layout_mode = 2
-
-[node name="VirulentDrawIcon" type="TextureRect" parent="VirulentDrawContainer"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -1.0
-offset_top = -68.0
-offset_right = 99.0
-offset_bottom = 32.0
-grow_horizontal = 2
-grow_vertical = 2
-pivot_offset = Vector2(129, 40)
 texture = ExtResource("1_q0qor")
 expand_mode = 1
 stretch_mode = 5
-
-[node name="VirulentDrawLabel" type="Label" parent="VirulentDrawContainer"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 19.0
-offset_top = -5.0
-offset_right = 59.0
-offset_bottom = 34.0
-grow_horizontal = 2
-grow_vertical = 2
-pivot_offset = Vector2(0, 21)
-theme_override_font_sizes/font_size = 28
-text = "\"0\""
-
-[node name="VirulentContainer" type="Control" parent="."]
-layout_mode = 2
-
-[node name="VirulentDiscardIcon" type="TextureRect" parent="VirulentContainer"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -61.0
-offset_top = -70.0
-offset_right = 39.0
-offset_bottom = 30.0
-grow_horizontal = 2
-grow_vertical = 2
-pivot_offset = Vector2(98, 77)
-texture = ExtResource("1_q0qor")
-expand_mode = 1
-stretch_mode = 5
-flip_h = true
-
-[node name="VirulentDiscardLabel" type="Label" parent="VirulentContainer"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 2.0
-offset_top = -6.0
-offset_right = 42.0
-offset_bottom = 33.0
-grow_horizontal = 2
-grow_vertical = 2
-pivot_offset = Vector2(0, 21)
-theme_override_font_sizes/font_size = 28
-text = "\"0\""

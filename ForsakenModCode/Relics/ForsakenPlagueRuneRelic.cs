@@ -47,7 +47,7 @@ public class ForsakenPlagueRuneRelic : ForsakenModRelic
             new ThrowingPlayerChoiceContext(),
             creature,
             this.DynamicVars.MaxHp.BaseValue,
-            false);
+            cardSource: null);
 
         // -------------------------------------------------
         // 2. Find all valid Strikes

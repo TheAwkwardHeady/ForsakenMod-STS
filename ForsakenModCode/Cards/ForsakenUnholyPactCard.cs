@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -12,6 +13,10 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenUnholyPactCard : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.PlagueCards];
+
+
     private const int EmpowerCount = 2;
 
     public ForsakenUnholyPactCard()
@@ -47,15 +52,6 @@ public sealed class ForsakenUnholyPactCard : ForsakenModCard
         // DRAW 2
         // ------------------
         await CardPileCmd.Draw(ctx, 2, player);
-        
-        // ------------------
-        // LET VIRULENT / DRAW
-        // CHAIN RESOLVE
-        // ------------------
-        await Cmd.CustomScaledWait(
-            0.2f,
-            0.35f
-        );
 
         // ------------------
         // EMPOWER (discard + sum)
@@ -72,25 +68,10 @@ public sealed class ForsakenUnholyPactCard : ForsakenModCard
         // ------------------
         // GENERATE PLAGUES
         // ------------------
-        for (int i = 0; i < empowerValue; i++)
-        {
-            var plague = PlaguedHelper.CreateRandomPlague(
-                this,
-                PileType.Discard,
-                autoAdd: false);
-
-            if (plague == null)
-                continue;
-            
-            if (this.IsUpgraded)
-            {
-                CardCmd.Upgrade(plague);
-            }
-
-            await CardPileCmd.Add(
-                plague,
-                PileType.Discard.GetPile(player));
-        }
+        var results = new List<CardPileAddResult>();
+        for (int i = 0; i < empowerValue && PlaguedHelper.CanGenerate(player); i++)
+            results.Add(await PlaguedHelper.AddRandomPlague(player, PileType.Discard, IsUpgraded));
+        PlaguedHelper.PreviewGeneratedCards(results);
     }
 
     // -------------------------------------------------

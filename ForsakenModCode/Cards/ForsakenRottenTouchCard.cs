@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using ForsakenMod.ForsakenModCode.Helpers;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -11,14 +12,12 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 
 using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Interfaces;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class
     ForsakenRottenTouchCard
-    : ForsakenModCard,
-      IGoldGlowProvider
+    : ForsakenModCard
 {
     public
         ForsakenRottenTouchCard()
@@ -54,27 +53,12 @@ public sealed class
     // -------------------------------------------------
     // HOVER TIPS
     // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
-    {
-        get
-        {
-            yield return
-                HoverTipFactory
-                    .FromKeyword(
-                        ForsakenKeywords
-                            .Virulent
-                    );
-
-            yield return
-                HoverTipFactory
-                    .FromKeyword(
-                        ForsakenKeywords
-                            .Plagued
-                    );
-        }
-    }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [
+            .. base.ExtraHoverTips,
+            ForsakenHoverTips.Virulent,
+            ForsakenHoverTips.Plagued,
+        ];
 
     // -------------------------------------------------
     // RED GLOW
@@ -94,14 +78,18 @@ public sealed class
     // -------------------------------------------------
     // GOLD GLOW
     // -------------------------------------------------
-    public bool
-        ShouldApplyGoldGlow(
-            CardModel card)
+    protected override bool ShouldGlowGoldInternal
     {
-        return
-            HasValidTargets(
-                this.Owner
-            );
+        get
+        {
+            if (Pile?.Type != PileType.Hand)
+                return false;
+
+            return
+                HasValidTargets(
+                    this.Owner
+                );
+        }
     }
 
     // -------------------------------------------------
@@ -126,76 +114,21 @@ public sealed class
                 ? 2
                 : 1;
 
-        var selected =
-            await CardSelectCmd
-                .FromHand(
-                    ctx,
-                    this.Owner,
-                    new CardSelectorPrefs(
-                        this
-                            .SelectionScreenPrompt,
-                        1,
-                        maxTargets
-                    ),
-                    IsValidTarget,
-                    this
-                );
+        var selected = (await CardSelectCmd.FromHand(
+            ctx, this.Owner, new CardSelectorPrefs(this.SelectionScreenPrompt, 1, maxTargets),
+            IsValidTarget, this)).ToList();
 
-        foreach (
-            var card
-            in selected
-        )
+        foreach (var card in selected)
         {
-            if (
-                card == null
-            )
-            {
-                continue;
-            }
+            if (!HasKeyword(card, ForsakenKeywords.Virulent))
+                card.AddKeyword(ForsakenKeywords.Virulent);
 
-            // ------------------
-            // VIRULENT
-            // ------------------
-            if (
-                !HasKeyword(
-                    card,
-                    ForsakenKeywords
-                        .Virulent
-                )
-            )
-            {
-                card.AddKeyword(
-                    ForsakenKeywords
-                        .Virulent
-                );
-            }
-
-            // ------------------
-            // PLAGUED
-            // ------------------
-            if (
-                !HasKeyword(
-                    card,
-                    ForsakenKeywords
-                        .Plagued
-                )
-            )
-            {
-                card.AddKeyword(
-                    ForsakenKeywords
-                        .Plagued
-                );
-            }
-
-            // ------------------
-            // DISCARD
-            // ------------------
-            await CardCmd
-                .Discard(
-                    ctx,
-                    card
-                );
+            if (!HasKeyword(card, ForsakenKeywords.Plagued))
+                card.AddKeyword(ForsakenKeywords.Plagued);
         }
+
+        if (selected.Count > 0)
+            await CardCmd.Discard(ctx, selected);
     }
 
     // -------------------------------------------------

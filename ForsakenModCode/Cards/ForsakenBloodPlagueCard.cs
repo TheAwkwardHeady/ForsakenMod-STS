@@ -1,5 +1,6 @@
-﻿using BaseLib.Utils;
+using BaseLib.Utils;
 
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -54,23 +55,8 @@ public sealed class
     // -------------------------------------------------
     // TAGS
     // -------------------------------------------------
-    protected override
-        HashSet<CardTag>
-        CanonicalTags
-    {
-        get
-        {
-            return
-            [
-                ForsakenTags
-                    .Blood
-            ];
-        }
-    }
+    protected override HashSet<CardTag> CanonicalTags => [.. base.CanonicalTags, ForsakenTags.Blood];
 
-    // -------------------------------------------------
-    // VARIABLES
-    // -------------------------------------------------
     protected override
         IEnumerable<DynamicVar>
         CanonicalVars
@@ -93,56 +79,16 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var combat =
-            this.CombatState;
-
-        var creature =
-            this.Owner
-                ?.Creature;
-
-        if (
-            combat == null
-            ||
-            creature == null
-        )
-        {
+        if (CombatState is not { } combat || Owner?.Creature is not { } creature)
             return;
-        }
 
-        // ------------------
-        // DAMAGE ALL
-        // UNPOWERED ATTACK
-        // ------------------
-        await CreatureCmd
-            .Damage(
-                new BlockingPlayerChoiceContext(),
-                combat
-                    .HittableEnemies,
-                this
-                    .DynamicVars
-                    .Damage
-                    .BaseValue,
-                DamageProps,
-                creature,
-                null
-            );
+        await CreatureCmd.Heal(creature, DynamicVars.Heal.IntValue);
 
-        // ------------------
-        // HEAL
-        // ------------------
-        await CreatureCmd
-            .Heal(
-                creature,
-                this
-                    .DynamicVars
-                    .Heal
-                    .IntValue
-            );
+        if (creature.IsAlive && creature.CombatState == combat && !CombatManager.Instance.IsOverOrEnding)
+            await CreatureCmd.Damage(ctx, combat.HittableEnemies, DynamicVars.Damage.BaseValue,
+                DamageProps, creature, this, play);
     }
 
     // -------------------------------------------------

@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Entities.Powers;
@@ -11,6 +13,8 @@ public sealed class
     ForsakenAllWillServePower
     : ForsakenModPower
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [ForsakenHoverTips.Raise, ForsakenHoverTips.Ghoul];
+
     private const string
         DeathsLeftKey =
             "DeathsLeft";

@@ -63,6 +63,9 @@ public sealed class ForsakenBlackDeathCard
     {
         get
         {
+            foreach (var tip in base.ExtraHoverTips)
+                yield return tip;
+
             yield return HoverTipFactory
                 .FromPower<WeakPower>();
 

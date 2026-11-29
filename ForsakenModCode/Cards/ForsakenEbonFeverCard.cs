@@ -1,6 +1,9 @@
-﻿using System.Collections.Generic;
+using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using ForsakenMod.ForsakenModCode.Character;
 
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -14,6 +17,10 @@ public sealed class
     ForsakenEbonFeverCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.PlagueCards];
+
+
     public
         ForsakenEbonFeverCard()
         : base(
@@ -87,14 +94,7 @@ public sealed class
                     this.Owner
                 );
 
-        int plagueCount =
-            exhaustPile
-                .Cards
-                .Count(
-                    c =>
-                        c is
-                        PlagueCard
-                );
+        int plagueCount = exhaustPile.Cards.Count(card => card.Tags.Contains(ForsakenTags.Plague));
 
         // New base:
         // 0 plague = 0 cost

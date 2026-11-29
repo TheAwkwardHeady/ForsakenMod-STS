@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿using MegaCrit.Sts2.Core.Hooks;
+using MegaCrit.Sts2.Core.ValueProps;
+using System.Linq;
 
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Combat.History.Entries;
@@ -37,31 +39,10 @@ public sealed class
             Creature? target,
             bool runGlobalHooks)
     {
-        this.PreviewValue =
-            GetCurrentValue(
-                card
-            );
-    }
-
-    // -------------------------------------------------
-    // LIVE VALUE
-    // -------------------------------------------------
-    protected override decimal
-        GetBaseValueForIConvertible()
-    {
-        if (
-            this._owner
-            is not
-            CardModel card
-        )
-        {
-            return BaseValue;
-        }
-
-        return
-            GetCurrentValue(
-                card
-            );
+        decimal block = GetBlockAmount(card);
+        this.PreviewValue = runGlobalHooks && card.CombatState is { } combat
+            ? Hook.ModifyBlock(combat, card.Owner.Creature, block, ValueProp.Move, card, null, out _)
+            : block;
     }
 
     // -------------------------------------------------
@@ -80,20 +61,20 @@ public sealed class
                 .ToString();
         }
 
-        return
-            GetCurrentValue(
-                card
-            )
-            .ToString();
+        return GetBlockAmount(card).ToString();
     }
 
     // -------------------------------------------------
     // HELPER
     // -------------------------------------------------
-    private decimal
-        GetCurrentValue(
-            CardModel card)
+    internal decimal GetBlockAmount(CardModel card)
     {
+        var owner = card.IsMutable ? card.Owner : null;
+        if (owner?.Creature.CombatState == null)
+        {
+            return 0;
+        }
+
         int createdCards =
             CombatManager
                 .Instance
@@ -105,7 +86,7 @@ public sealed class
                     c =>
                         c.Creator
                         ==
-                        card.Owner
+                        owner
                 );
 
         return

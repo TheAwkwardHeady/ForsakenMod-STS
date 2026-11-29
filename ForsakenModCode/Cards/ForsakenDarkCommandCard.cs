@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -8,7 +10,6 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
-using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Ghouls;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
@@ -17,6 +18,10 @@ public sealed class
     ForsakenDarkCommandCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Ghoul];
+
+
     private const string
         RaiseKey =
             "Raise";
@@ -47,9 +52,7 @@ public sealed class
                 );
 
             yield return
-                new RaiseDynamicVar(
-                    3
-                );
+                new DynamicVar(RaiseKey, 3);
         }
     }
 
@@ -94,7 +97,8 @@ public sealed class
                     .BaseValue
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target

@@ -5,11 +5,11 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -17,10 +17,6 @@ public sealed class
     ForsakenBloodScytheCard
     : ForsakenModCard
 {
-    private int
-        _bloodPlagues =
-            2;
-
     public
         ForsakenBloodScytheCard()
         : base(
@@ -53,27 +49,12 @@ public sealed class
     {
         get
         {
+            yield return new CardsVar(2);
             yield return
                 new DamageVar(
                     15,
                     ValueProp.Move
                 );
-        }
-    }
-
-    // -------------------------------------------------
-    // HOVER PREVIEW
-    // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
-    {
-        get
-        {
-            yield return
-                HoverTipFactory
-                    .FromCard<
-                        ForsakenBloodPlagueCard>();
         }
     }
 
@@ -110,7 +91,8 @@ public sealed class
                     .BaseValue
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .TargetingAllOpponents(
                 combat
@@ -122,6 +104,9 @@ public sealed class
                 ctx
             );
 
+        if (!PlaguedHelper.CanGenerate(owner))
+            return;
+
         // -----------------------------
         // CREATE BLOOD PLAGUES
         // -----------------------------
@@ -130,7 +115,7 @@ public sealed class
 
         for (
             int i = 0;
-            i < _bloodPlagues;
+            i < DynamicVars.Cards.IntValue && PlaguedHelper.CanGenerate(owner);
             i++
         )
         {
@@ -196,7 +181,6 @@ public sealed class
                 4
             );
 
-        _bloodPlagues =
-            3;
+        DynamicVars.Cards.UpgradeValueBy(1);
     }
 }

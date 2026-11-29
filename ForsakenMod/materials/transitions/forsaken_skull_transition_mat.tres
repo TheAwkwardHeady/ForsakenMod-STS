@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://ForsakenMod/shaders/forsaken_skull_transition.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://ForsakenMod/images/charui/big_energy.png" id="2"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1")
+shader_parameter/threshold = 0.0
+shader_parameter/skull_mask = ExtResource("2")

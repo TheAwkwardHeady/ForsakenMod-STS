@@ -66,18 +66,8 @@ public sealed class
     // -------------------------------------------------
     // HOVER TIPS
     // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
-    {
-        get
-        {
-            yield return
-                HoverTipFactory
-                    .FromPower<
-                        PoisonPower>();
-        }
-    }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, HoverTipFactory.FromPower<PoisonPower>()];
 
     // -------------------------------------------------
     // PLAY

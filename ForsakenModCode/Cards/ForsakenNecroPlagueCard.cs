@@ -52,6 +52,9 @@ public sealed class ForsakenNecroPlagueCard : PlagueCard
     {
         get
         {
+            foreach (var tip in base.ExtraHoverTips)
+                yield return tip;
+
             yield return HoverTipFactory.FromPower<NecroticPlaguePower>();
         }
     }

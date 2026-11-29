@@ -1,31 +1,23 @@
-﻿using HarmonyLib;
-using MegaCrit.Sts2.Core.Nodes.Combat;
 using ForsakenMod.ForsakenModCode.Ghouls.Visuals;
+using Godot;
+using HarmonyLib;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 
 namespace ForsakenMod.ForsakenModCode.Patches;
 
-[HarmonyPatch(typeof(NCreature), "_Ready")]
+[HarmonyPatch(typeof(NCreature), nameof(NCreature._Ready))]
 public static class GhoulVisualPatch
 {
     [HarmonyPostfix]
-    public static void Postfix([HarmonyArgument(0)] object instanceObj)
+    public static void Postfix(NCreature __instance)
     {
-        var instance = instanceObj as NCreature;
-        if (instance == null)
+        if (__instance.Entity?.Player is not { Character: Character.ForsakenMod } player)
             return;
 
-        if (instance.Entity == null || !instance.Entity.IsPlayer)
-            return;
-
-        if (instance.GetNodeOrNull<NGhoulManager>("GhoulManager") != null)
-            return;
-
-        var manager = new NGhoulManager
+        Callable.From(() =>
         {
-            Name = "GhoulManager"
-        };
-
-        instance.AddChild(manager);
-        manager.Initialize(instance.Entity);
+            if (GodotObject.IsInstanceValid(__instance) && __instance.IsInsideTree())
+                NGhoulManager.Attach(__instance, player);
+        }).CallDeferred();
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using ForsakenMod.ForsakenModCode.Helpers;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -13,14 +14,12 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Interfaces;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class
     ForsakenSiphonLifeCard
-    : ForsakenModCard,
-      IGoldGlowProvider
+    : ForsakenModCard
 {
     public
         ForsakenSiphonLifeCard()
@@ -87,48 +86,42 @@ public sealed class
     // -------------------------------------------------
     // GOLD GLOW
     // -------------------------------------------------
-    public bool
-        ShouldApplyGoldGlow(
-            CardModel card)
+    protected override bool ShouldGlowGoldInternal
     {
-        var best =
-            GetBestBloodCard(
-                this.Owner
-            );
+        get
+        {
+            if (Pile?.Type != PileType.Hand)
+                return false;
 
-        return
-            best
-                ?.EnergyCost
-                .GetResolved()
-            >= 2;
+            var best = GetBestBloodCards(Owner).FirstOrDefault();
+
+            return
+                best
+                    ?.EnergyCost
+                    .GetResolved()
+                >= 2;
+        }
     }
 
     // -------------------------------------------------
     // HOVER PREVIEW
     // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
+    protected override IEnumerable<IHoverTip> ExtraHoverTips
     {
         get
         {
-            var preview =
-                GetPreviewBloodCard(
-                    this.Owner
-                );
+            foreach (var tip in base.ExtraHoverTips)
+                yield return tip;
+            yield return ForsakenHoverTips.BloodCards;
 
-            if (
-                preview == null
-            )
-            {
+            if (CombatState == null)
                 yield break;
-            }
 
-            yield return
-                HoverTipFactory
-                    .FromCard(
-                        preview
-                    );
+            foreach (var card in GetBestBloodCards(Owner).DistinctBy(card => (card.Id, card.IsUpgraded)))
+            {
+                if (card is not PlagueCard)
+                    yield return HoverTipFactory.FromCard(card);
+            }
         }
     }
 
@@ -162,7 +155,8 @@ public sealed class
                     .BaseValue
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target
@@ -217,151 +211,30 @@ public sealed class
     // -------------------------------------------------
     // HELPERS
     // -------------------------------------------------
-    private static bool
-        HasValidTarget(
-            Player owner)
+    private static bool HasValidTarget(Player? owner) =>
+        owner?.Creature.CombatState != null &&
+        PileType.Draw.GetPile(owner).Cards.Any(card => card.Tags.Contains(ForsakenTags.Blood));
+
+    private static CardModel? GetBestBloodCard(Player owner)
     {
-        return
-            PileType
-                .Draw
-                .GetPile(
-                    owner
-                )
-                .Cards
-                .Any(
-                    c =>
-                        c.Tags
-                            .Contains(
-                                ForsakenTags
-                                    .Blood
-                            )
-                );
+        var candidates = GetBestBloodCards(owner);
+        return candidates.Count == 0 ? null : owner.Creature.CombatState?.RunState.Rng.CombatTargets.NextItem(candidates);
     }
 
-    // -------------------------------------------------
-    // ACTUAL GAMEPLAY TARGET
-    // -------------------------------------------------
-    private static CardModel?
-        GetBestBloodCard(
-            Player owner)
+    private static IReadOnlyList<CardModel> GetBestBloodCards(Player owner)
     {
-        var bloodCards =
-            PileType
-                .Draw
-                .GetPile(
-                    owner
-                )
-                .Cards
-                .Where(
-                    c =>
-                        c.Tags
-                            .Contains(
-                                ForsakenTags
-                                    .Blood
-                            )
-                )
-                .ToList();
+        if (owner.Creature.CombatState == null)
+            return [];
 
-        if (
-            bloodCards.Count
-            == 0
-        )
-        {
-            return null;
-        }
+        var bloodCards = PileType.Draw.GetPile(owner).Cards
+            .Where(card => card.Tags.Contains(ForsakenTags.Blood)).ToArray();
+        if (bloodCards.Length == 0)
+            return [];
 
-        int highestCost =
-            bloodCards
-                .Max(
-                    c =>
-                        c
-                            .EnergyCost
-                            .GetResolved()
-                );
-
-        var highest =
-            bloodCards
-                .Where(
-                    c =>
-                        c
-                            .EnergyCost
-                            .GetResolved()
-                        ==
-                        highestCost
-                )
-                .ToList();
-
-        // Prefer upgraded
-        var upgraded =
-            highest
-                .Where(
-                    c =>
-                        c
-                            .IsUpgraded
-                )
-                .ToList();
-
-        var pool =
-            upgraded.Count > 0
-                ? upgraded
-                : highest;
-
-        var combatState =
-            owner
-                .Creature
-                .CombatState;
-
-        if (
-            combatState == null
-        )
-        {
-            return pool
-                .FirstOrDefault();
-        }
-
-        return combatState
-            .RunState
-            .Rng
-            .CombatTargets
-            .NextItem(
-                pool
-            );
-    }
-
-    // -------------------------------------------------
-    // STABLE PREVIEW FOR HOVER
-    // -------------------------------------------------
-    private static CardModel?
-        GetPreviewBloodCard(
-            Player owner)
-    {
-        return
-            PileType
-                .Draw
-                .GetPile(
-                    owner
-                )
-                .Cards
-                .Where(
-                    c =>
-                        c.Tags
-                            .Contains(
-                                ForsakenTags
-                                    .Blood
-                            )
-                )
-                .OrderByDescending(
-                    c =>
-                        c
-                            .EnergyCost
-                            .GetResolved()
-                )
-                .ThenByDescending(
-                    c =>
-                        c
-                            .IsUpgraded
-                )
-                .FirstOrDefault();
+        int highestCost = bloodCards.Max(card => card.EnergyCost.GetResolved());
+        var highest = bloodCards.Where(card => card.EnergyCost.GetResolved() == highestCost).ToArray();
+        var upgraded = highest.Where(card => card.IsUpgraded).ToArray();
+        return upgraded.Length > 0 ? upgraded : highest;
     }
 
     // -------------------------------------------------

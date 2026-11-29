@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.HoverTips;
+using System;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Combat;
@@ -17,6 +19,8 @@ namespace ForsakenMod.ForsakenModCode.Powers;
 
 public sealed class ForsakenPlagueWardPower : ForsakenModPower
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => ForsakenHoverTips.PlagueDebuffs;
+
     // -------------------------------------------------
     // POWER TYPE
     // -------------------------------------------------
@@ -32,7 +36,8 @@ public sealed class ForsakenPlagueWardPower : ForsakenModPower
         decimal amount,
         ValueProp props,
         Creature? dealer,
-        CardModel? cardSource)
+        CardModel? cardSource,
+        CardPlay? cardPlay)
     {
         // ------------------
         // ONLY DAMAGE TO OWNER
@@ -41,9 +46,9 @@ public sealed class ForsakenPlagueWardPower : ForsakenModPower
             return 1M;
 
         // ------------------
-        // MUST HAVE DEALER
+        // MUST HAVE AN OPPOSING DEALER
         // ------------------
-        if (dealer == null)
+        if (dealer == null || dealer.Side == this.Owner.Side)
             return 1M;
 
         // ------------------

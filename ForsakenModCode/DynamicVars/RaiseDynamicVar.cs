@@ -42,28 +42,6 @@ public sealed class
     }
 
     // -------------------------------------------------
-    // LIVE VALUE
-    // -------------------------------------------------
-    protected override decimal
-        GetBaseValueForIConvertible()
-    {
-        if (
-            this._owner
-            is not
-            CardModel card
-        )
-        {
-            return
-                BaseValue;
-        }
-
-        return
-            GetModifiedValue(
-                card
-            );
-    }
-
-    // -------------------------------------------------
     // STRING DISPLAY
     // -------------------------------------------------
     public override string
@@ -94,19 +72,7 @@ public sealed class
         GetModifiedValue(
             CardModel card)
     {
-        var owner =
-            card.Owner;
-        
-
-        var creature =
-            owner.Creature;
-
-        return
-            RaiseHelper
-                .GetModifiedRaise(
-                    creature,
-                    (int)
-                    BaseValue
-                );
+        var creature = card.IsMutable ? card.Owner?.Creature : null;
+        return RaiseHelper.GetModifiedRaise(creature, IntValue);
     }
 }

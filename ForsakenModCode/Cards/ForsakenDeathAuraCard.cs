@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Character;
@@ -18,6 +19,10 @@ public sealed class
     ForsakenDeathAuraCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Ghoul];
+
+
     private const int
         BaseRaise =
             2;
@@ -149,16 +154,6 @@ public sealed class
                 this
             );
 
-        // ------------------
-        // UI REFRESH
-        // ------------------
-        ForsakenUIHelper
-            .Refresh(
-                owner
-            );
-
-        GhoulUiHelper
-            .Refresh();
     }
 
     // -------------------------------------------------

@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Powers;
 using MegaCrit.Sts2.Core.Commands;
+using ForsakenMod.ForsakenModCode.Helpers;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -106,6 +107,8 @@ public class GhoulModel
             return;
         }
 
+        GhoulAnimationHelper.PlayAttack(Id, owner, target);
+
         // -----------------------------
         // POISON MODE
         // -----------------------------
@@ -137,8 +140,7 @@ public class GhoulModel
                 Stacks,
                 ValueProp
                     .Unpowered,
-                owner,
-                null
+                owner
             );
     }
 
@@ -152,7 +154,7 @@ public class GhoulModel
     {
         var combat =
             owner
-                ?.CombatState;
+                .CombatState;
 
         if (
             combat == null

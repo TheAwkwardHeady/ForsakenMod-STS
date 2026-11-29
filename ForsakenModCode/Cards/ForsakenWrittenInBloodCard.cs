@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Models.Powers;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -14,6 +16,10 @@ public sealed class
     ForsakenWrittenInBloodCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, HoverTipFactory.FromPower<VigorPower>()];
+
+
     private const int
         VigorGain =
             1;

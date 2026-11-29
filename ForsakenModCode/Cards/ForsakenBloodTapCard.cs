@@ -1,22 +1,30 @@
-﻿using System.Linq;
+using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Hooks;
+using MegaCrit.Sts2.Core.Audio.Debug;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Interfaces;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
+public sealed class ForsakenBloodTapCard : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.BloodCards];
+
+
     public ForsakenBloodTapCard()
         : base(
             1,
@@ -33,7 +41,7 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
     {
         get
         {
-            yield return new HpLossVar(3); // adjust number as needed
+            yield return new HpLossVar(3); 
         }
     }
 
@@ -72,13 +80,19 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
     // -------------------------------------------------
     // GOLD GLOW
     // -------------------------------------------------
-    public bool ShouldApplyGoldGlow(CardModel card)
+    protected override bool ShouldGlowGoldInternal
     {
-        var owner = this.Owner;
-        if (owner == null)
-            return false;
+        get
+        {
+            if (Pile?.Type != PileType.Hand)
+                return false;
 
-        return HasBloodInDraw(owner);
+            var owner = this.Owner;
+            if (owner == null)
+                return false;
+
+            return HasBloodInDraw(owner);
+        }
     }
 
     // -------------------------------------------------
@@ -99,56 +113,44 @@ public sealed class ForsakenBloodTapCard : ForsakenModCard, IGoldGlowProvider
             creature,
             this.DynamicVars.HpLoss.BaseValue,
             ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move,
-            this
+            this,
+            play
         );
 
-        // ------------------
-        // DRAW PILE
-        // ------------------
-        var drawPile = PileType.Draw.GetPile(player);
-        if (drawPile == null || drawPile.Cards.Count == 0)
+        if (creature.CombatState is not { } combat || creature.IsDead || CombatManager.Instance.IsOverOrEnding)
             return;
 
-        // ------------------
-        // FIND BLOOD CARDS
-        // ------------------
-        var bloodCards = drawPile.Cards
-            .Where(c => c.Tags.Contains(ForsakenTags.Blood))
-            .ToList();
-
-        if (bloodCards.Count == 0)
+        var draw = PileType.Draw.GetPile(player);
+        var hand = PileType.Hand.GetPile(player);
+        var bloodCards = draw.Cards.Where(card => card.Tags.Contains(ForsakenTags.Blood)).ToArray();
+        if (bloodCards.Length == 0)
             return;
 
-// ------------------
-// MOVE TO HAND
-// ------------------
+        if (!Hook.ShouldDraw(combat, player, false, out var preventer))
+        {
+            if (preventer != null)
+                await Hook.AfterPreventingDraw(combat, preventer);
+            return;
+        }
+
+
         foreach (var card in bloodCards)
         {
-            await CardPileCmd.Add(
-                card,
-                PileType.Hand.GetPile(player)
-            );
+            if (creature.CombatState != combat || creature.IsDead || CombatManager.Instance.IsOverOrEnding
+                || hand.Cards.Count >= CardPile.MaxCardsInHand)
+                break;
 
-            // ------------------
-            // VIRULENT AUTO-PLAY
-            // ------------------
-            if (
-                card.Keywords.Contains(
-                    ForsakenKeywords.Virulent
-                )
-            )
-            {
-                await Cmd.CustomScaledWait(
-                    0.05f,
-                    0.10f
-                );
+            if (card.Owner != player || card.Pile != draw)
+                continue;
 
-                await CardCmd.AutoPlay(
-                    ctx,
-                    card,
-                    null
-                );
-            }
+            var result = await CardPileCmd.Add(card, hand);
+            if (!result.success || creature.CombatState != combat)
+                continue;
+
+            CombatManager.Instance.History.CardDrawn(combat, card, fromHandDraw: false);
+            await Hook.AfterCardDrawn(combat, ctx, card, fromHandDraw: false);
+            card.InvokeDrawn();
+            NDebugAudioManager.Instance?.Play("card_deal.mp3", 0.25f, PitchVariance.Small);
         }
     }
 

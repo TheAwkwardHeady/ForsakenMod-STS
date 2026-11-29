@@ -1,123 +1,89 @@
 {
-  "FORSAKENMOD-NECROTIC_PLAGUE_POWER.description": "Deals Damage equal to stack amount when Attacking.",
-  "FORSAKENMOD-NECROTIC_PLAGUE_POWER.smartDescription": "Deals Damage equal to stack amount when Attacking.",
+  "FORSAKENMOD-NECROTIC_PLAGUE_POWER.description": "When this enemy hits with an attack, it takes damage equal to its Necrotic Plague stacks and loses 1 stack.",
+  "FORSAKENMOD-NECROTIC_PLAGUE_POWER.smartDescription": "When this enemy hits with an attack, it takes damage equal to its Necrotic Plague stacks and loses 1 stack.",
   "FORSAKENMOD-NECROTIC_PLAGUE_POWER.title": "Necrotic Plague",
-
-  "FORSAKENMOD-EBON_PLAGUE_POWER.description": "When ATTACKED, the ATTACKER draws a card.",
-  "FORSAKENMOD-EBON_PLAGUE_POWER.smartDescription": "When ATTACKED, the ATTACKER draws a card.",
+  "FORSAKENMOD-EBON_PLAGUE_POWER.description": "When hit by an opposing powered attack, this enemy loses 1 Ebon Plague. The attacking player or pet owner draws 1 card.",
+  "FORSAKENMOD-EBON_PLAGUE_POWER.smartDescription": "When hit by an opposing powered attack, this enemy loses 1 Ebon Plague. The attacking player or pet owner draws 1 card.",
   "FORSAKENMOD-EBON_PLAGUE_POWER.title": "Ebon Plague",
-
-  "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.description": "'Strike' Cards are [gold]Plagued[/gold].",
-  "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.smartDescription": "'Strike' Cards will Generate a Plague Card into your Hand.",
+  "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.description": "Your [gold]Strike cards[/gold] gain [gold]Plagued[/gold].",
+  "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.smartDescription": "Your [gold]Strike cards[/gold] gain [gold]Plagued[/gold].{UpgradesPlagues.BoolVal: They create upgraded [gold]Plague cards[/gold].|}",
   "FORSAKENMOD-FORSAKEN_UNHOLY_AURA_POWER.title": "Unholy Aura",
-
-  "FORSAKENMOD-GHOUL_CONTROLLER_POWER.description": "Dies at end of turn, dealing its Stack Damage to a Random enemy.",
-  "FORSAKENMOD-GHOUL_CONTROLLER_POWER.smartDescription": "Dies at end of turn, dealing its Stack Damage to a Random enemy.",
+  "FORSAKENMOD-GHOUL_CONTROLLER_POWER.description": "At the end of your turn, this Ghoul deals damage equal to its power to a random enemy, then dies.",
+  "FORSAKENMOD-GHOUL_CONTROLLER_POWER.smartDescription": "At the end of your turn, this Ghoul deals damage equal to its power to a random enemy, then dies.",
   "FORSAKENMOD-GHOUL_CONTROLLER_POWER.title": "Ghoul",
-
-  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.description": "Whenever a Ghoul Dies, Deal Damage to ALL Enemies.",
-  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.smartDescription": "Whenever a Ghoul Dies, Deal Damage to ALL Enemies.",
+  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.description": "Whenever one of your [gold]Ghouls[/gold] dies, deal damage to ALL enemies.",
+  "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.smartDescription": "Whenever one of your [gold]Ghouls[/gold] dies, deal {Amount} damage to ALL enemies.",
   "FORSAKENMOD-FORSAKEN_CORPSE_EXPLODE_POWER.title": "Corpse Explode",
-
   "FORSAKENMOD-RAISE_ENERGY_POWER.description": "Whenever you [gold]Raise[/gold] gain an Energy.",
   "FORSAKENMOD-RAISE_ENERGY_POWER.smartDescription": "Whenever you [gold]Raise[/gold] gain an Energy.",
   "FORSAKENMOD-RAISE_ENERGY_POWER.title": "Unholy Ground",
-
   "FORSAKENMOD-FORSAKEN_MEAT_WAGON_POWER.description": "Whenever you [gold]Raise[/gold], gain that much [gold]Block[/gold]",
   "FORSAKENMOD-FORSAKEN_MEAT_WAGON_POWER.smartDescription": "Whenever you [gold]Raise[/gold], gain that much [gold]Block[/gold]",
   "FORSAKENMOD-FORSAKEN_MEAT_WAGON_POWER.title": "Meat Wagon",
-
   "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.description": "Whenever you Play a [gold]Virulent[/gold] card, gain 1 Energy (up to 2 times per turn)",
   "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.smartDescription": "Whenever you Play a [gold]Virulent[/gold] card, gain 1 Energy (up to 2 times per turn)",
   "FORSAKENMOD-FORSAKEN_VILE_CONTAGION_POWER.title": "Vile Contagion",
-
-  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.description": "At the start of your turn, [gold]Raise[/gold].",
-  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.smartDescription": "At the start of your turn, [gold]Raise[/gold].",
-  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.title": "Aura of Death",
-
-  "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_POWER.description": "Take 50% less damage from [gold]Plagued[/gold] enemies this turn.",
-  "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_POWER.smartDescription": "Take 50% less damage from [gold]Plagued[/gold] enemies this turn.",
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.description": "At the start of your turn, [gold]Raise[/gold] if you have an open Ghoul Slot.",
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.smartDescription": "At the start of your turn, [gold]Raise[/gold] {Amount} if you have an open Ghoul Slot.",
+  "FORSAKENMOD-FORSAKEN_DEATH_AURA_POWER.title": "Death Aura",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_POWER.description": "Until your next turn, you receive 50% less damage from enemies with [gold]Ebon Plague[/gold] or [gold]Necrotic Plague[/gold].",
+  "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_POWER.smartDescription": "Until your next turn, you receive 50% less damage from enemies with [gold]Ebon Plague[/gold] or [gold]Necrotic Plague[/gold].",
   "FORSAKENMOD-FORSAKEN_PLAGUE_WARD_POWER.title": "Plague Ward",
-
   "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_POWER.description": "At the End of your Turn, Consume ALL Ghouls for [gold]Block[/gold].",
   "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_POWER.smartDescription": "At the End of your Turn, Consume ALL Ghouls for [gold]Block[/gold].",
   "FORSAKENMOD-FORSAKEN_FOUL_BULWARK_POWER.title": "Foul Bulwark",
-
-  "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.description": "",
-  "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.smartDescription": "Next turn, [gold]Raise:[/gold] X.",
+  "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.description": "At the start of your next turn, [gold]Raise[/gold].",
+  "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.smartDescription": "At the start of your next turn, [gold]Raise[/gold] {Amount}.",
   "FORSAKENMOD-FORSAKEN_RESTLESS_DEAD_POWER.title": "Restless Dead",
-
-  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.description": "Whenever you are Healed, draw a card.",
-  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.smartDescription": "Whenever you are Healed, draw a card.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.description": "Whenever you are healed, draw cards. This triggers at full HP.",
+  "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.smartDescription": "Whenever you are healed, draw {Amount} {Amount:plural:card|cards}. This triggers at full HP.",
   "FORSAKENMOD-FORSAKEN_BLOOD_RITE_POWER.title": "Blood Rite",
-
   "FORSAKENMOD-FORSAKEN_BLOOD_WELL_POWER.description": "+1 Healing received.",
   "FORSAKENMOD-FORSAKEN_BLOOD_WELL_POWER.smartDescription": "+1 Healing received.",
   "FORSAKENMOD-FORSAKEN_BLOOD_WELL_POWER.title": "Blood Well",
-
-  "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_POWER.description": "Cards Cost 2 more this turn.",
-  "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_POWER.smartDescription": "Cards Cost 2 more this turn.",
+  "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_POWER.description": "Your cards cost more this turn.",
+  "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_POWER.smartDescription": "Your cards cost {Amount} {energyPrefix:energyIcons(1)} more this turn.",
   "FORSAKENMOD-FORSAKEN_DARK_BARGAIN_POWER.title": "Dark Bargain",
-  
   "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.description": "Whenever you Discard a card, add 1 Undeath Plague into your Hand.",
   "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.smartDescription": "Whenever you Discard a card, add 1 Undeath Plague into your Hand.",
   "FORSAKENMOD-FORSAKEN_GRAVE_INVOCATION_POWER.title": "Grave Invocation",
-
-  "FORSAKENMOD-FORSAKEN_BONE_SHIELD_POWER.description": "Whenever you Discard a card, gain Block.",
-  "FORSAKENMOD-FORSAKEN_BONE_SHIELD_POWER.smartDescription": "Whenever you Discard a card, gain Block.",
+  "FORSAKENMOD-FORSAKEN_BONE_SHIELD_POWER.description": "Whenever you discard a card, gain Block.",
+  "FORSAKENMOD-FORSAKEN_BONE_SHIELD_POWER.smartDescription": "Whenever you discard a card, gain {Amount} Block.",
   "FORSAKENMOD-FORSAKEN_BONE_SHIELD_POWER.title": "Bone Shield",
-
-  "FORSAKENMOD-FORSAKEN_RAISE_POWER.description": "Gain 1 Ghoul Slot. Increase all Raise by 4",
-  "FORSAKENMOD-FORSAKEN_RAISE_POWER.smartDescription": "Gain 1 Ghoul Slot. Increase all Raise by 4",
+  "FORSAKENMOD-FORSAKEN_RAISE_POWER.description": "Increase all [gold]Raise[/gold] this combat.",
+  "FORSAKENMOD-FORSAKEN_RAISE_POWER.smartDescription": "Increase all [gold]Raise[/gold] by {Amount} this combat.",
   "FORSAKENMOD-FORSAKEN_RAISE_POWER.title": "Dark Ritual",
-
-
-
-"FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.description": "For every 3 Ghouls that die, increase all Raise by 1 this Combat.",
-"FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.smartDescription": "For every 3 Ghouls that die, increase all Raise by 1 this Combat.",
-"FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.title": "All Will Serve",
-
-  "FORSAKENMOD-FORSAKEN_TEMPORARY_GHOUL_SLOTS_POWER.description": "Remove Temp Slots at end of turn.",
-  "FORSAKENMOD-FORSAKEN_TEMPORARY_GHOUL_SLOTS_POWER.smartDescription": "Remove Temp Slots at end of turn.",
+  "FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.description": "Gain +1 [gold]Raise[/gold] for every 3 of your [gold]Ghouls[/gold] that die.",
+  "FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.smartDescription": "+{Amount} [gold]Raise[/gold] this combat.\n{DeathsLeft} {DeathsLeft:plural:Ghoul death|Ghoul deaths} until the next +1 [gold]Raise[/gold].",
+  "FORSAKENMOD-FORSAKEN_ALL_WILL_SERVE_POWER.title": "All Will Serve",
+  "FORSAKENMOD-FORSAKEN_TEMPORARY_GHOUL_SLOTS_POWER.description": "These extra Ghoul Slots expire at the end of your turn.",
+  "FORSAKENMOD-FORSAKEN_TEMPORARY_GHOUL_SLOTS_POWER.smartDescription": "These extra Ghoul Slots expire at the end of your turn.",
   "FORSAKENMOD-FORSAKEN_TEMPORARY_GHOUL_SLOTS_POWER.title": "Temp Ghoul Slots",
-
-  "FORSAKENMOD-FORSAKEN_WRITTEN_IN_BLOOD_POWER.description": "Whenever you apply a Debuff, Gain 1 [gold]Vigor[/gold]",
-  "FORSAKENMOD-FORSAKEN_WRITTEN_IN_BLOOD_POWER.smartDescription": "Whenever you apply a Debuff, Gain 1 [gold]Vigor[/gold]",
+  "FORSAKENMOD-FORSAKEN_WRITTEN_IN_BLOOD_POWER.description": "Whenever you apply a debuff to an enemy, gain [gold]Vigor[/gold].",
+  "FORSAKENMOD-FORSAKEN_WRITTEN_IN_BLOOD_POWER.smartDescription": "Whenever you apply a debuff to an enemy, gain {Amount} [gold]Vigor[/gold].",
   "FORSAKENMOD-FORSAKEN_WRITTEN_IN_BLOOD_POWER.title": "Written In Blood",
-
-  "FORSAKENMOD-FORSAKEN_PANDEMIC_POWER.description": "Whenever you play a Virulent Card, Gain 3 Block",
-  "FORSAKENMOD-FORSAKEN_PANDEMIC_POWER.smartDescription": "Whenever you play a Virulent Card, Gain 3 Block",
+  "FORSAKENMOD-FORSAKEN_PANDEMIC_POWER.description": "Whenever you play a [gold]Virulent[/gold] card, gain Block.",
+  "FORSAKENMOD-FORSAKEN_PANDEMIC_POWER.smartDescription": "Whenever you play a [gold]Virulent[/gold] card, gain {Amount} Block.",
   "FORSAKENMOD-FORSAKEN_PANDEMIC_POWER.title": "Pandemic",
-
-
-  "FORSAKENMOD-FORSAKEN_INEVITABILITY_POWER.description": "Gain Block next turn.",
-  "FORSAKENMOD-FORSAKEN_INEVITABILITY_POWER.smartDescription": "Gain Block next turn.",
+  "FORSAKENMOD-FORSAKEN_INEVITABILITY_POWER.description": "Gain Block at the start of your next turn.",
+  "FORSAKENMOD-FORSAKEN_INEVITABILITY_POWER.smartDescription": "Gain {Block} Block at the start of your next turn.",
   "FORSAKENMOD-FORSAKEN_INEVITABILITY_POWER.title": "Inevitability",
-
-  "FORSAKENMOD-FORSAKEN_DARK_WHISPERS_POWER.description": "Play Discarded [gold]Virulent[/gold] Cards.",
-  "FORSAKENMOD-FORSAKEN_DARK_WHISPERS_POWER.smartDescription": "Play Discarded [gold]Virulent[/gold] Cards.",
+  "FORSAKENMOD-FORSAKEN_DARK_WHISPERS_POWER.description": "This turn, play your [gold]Virulent[/gold] cards when you discard them.",
+  "FORSAKENMOD-FORSAKEN_DARK_WHISPERS_POWER.smartDescription": "This turn, play your [gold]Virulent[/gold] cards when you discard them.",
   "FORSAKENMOD-FORSAKEN_DARK_WHISPERS_POWER.title": "Dark Whispers",
-
-  "FORSAKENMOD-FORSAKEN_SIMULACRUM_POWER.description": "Whenever you Create a card, Create a copy into your Draw Pile.",
-  "FORSAKENMOD-FORSAKEN_SIMULACRUM_POWER.smartDescription": "Whenever you Create a card, Create a copy into your Draw Pile.",
+  "FORSAKENMOD-FORSAKEN_SIMULACRUM_POWER.description": "Whenever you create a card, add a copy into your Draw Pile.",
+  "FORSAKENMOD-FORSAKEN_SIMULACRUM_POWER.smartDescription": "Whenever you create a card, add a copy into your Draw Pile.",
   "FORSAKENMOD-FORSAKEN_SIMULACRUM_POWER.title": "Simulacrum",
-
-
-  "FORSAKENMOD-FORSAKEN_MIASMA_POWER.description": "At the beginning of your turn, create a random [gold]Plague[/gold] into your Hand.",
-  "FORSAKENMOD-FORSAKEN_MIASMA_POWER.smartDescription": "At the beginning of your turn, create a random [gold]Plague[/gold] into your Hand.",
+  "FORSAKENMOD-FORSAKEN_MIASMA_POWER.description": "At the start of your turn, add random [gold]Plague cards[/gold] into your Hand.",
+  "FORSAKENMOD-FORSAKEN_MIASMA_POWER.smartDescription": "At the start of your turn, add {Amount} {Amount:plural:random [gold]Plague card[/gold]|random [gold]Plague cards[/gold]} into your Hand.",
   "FORSAKENMOD-FORSAKEN_MIASMA_POWER.title": "Miasma",
-
-  "FORSAKENMOD-FORSAKEN_CATALYST_POWER.description": "Whenever you apply a [gold]Plague[/gold] Debuff, Also apply that much [green]Poison[/green].",
-  "FORSAKENMOD-FORSAKEN_CATALYST_POWER.smartDescription": "Whenever you apply a [gold]Plague[/gold] Debuff, Also apply that much [green]Poison[/green].",
+  "FORSAKENMOD-FORSAKEN_CATALYST_POWER.description": "Whenever you apply [gold]Ebon Plague[/gold] or [gold]Necrotic Plague[/gold], also apply that much [gold]Poison[/gold].",
+  "FORSAKENMOD-FORSAKEN_CATALYST_POWER.smartDescription": "Whenever you apply [gold]Ebon Plague[/gold] or [gold]Necrotic Plague[/gold], also apply that much [gold]Poison[/gold].",
   "FORSAKENMOD-FORSAKEN_CATALYST_POWER.title": "Catalyst",
-
-  "FORSAKENMOD-FORSAKEN_TEMPORARY_RAISE_POWER.description": "Increased [gold]Raise[/gold] this Turn.", 
-  "FORSAKENMOD-FORSAKEN_TEMPORARY_RAISE_POWER.smartDescription": "Increased [gold]Raise[/gold] this Turn.",
+  "FORSAKENMOD-FORSAKEN_TEMPORARY_RAISE_POWER.description": "Increase all [gold]Raise[/gold] this turn.",
+  "FORSAKENMOD-FORSAKEN_TEMPORARY_RAISE_POWER.smartDescription": "Increase all [gold]Raise[/gold] by {Amount} this turn.",
   "FORSAKENMOD-FORSAKEN_TEMPORARY_RAISE_POWER.title": "Bonus Raise",
-
-
-"FORSAKENMOD-FORSAKEN_CREEPING_ROT_POWER.description": "At the end of your turn, Enemies take damage equal to the amount of [gold]Plague[/gold] on them.",
-"FORSAKENMOD-FORSAKEN_CREEPING_ROT_POWER.smartDescription": "At the end of your turn, Enemies take damage equal to the amount of [gold]Plague[/gold] on them.",
-"FORSAKENMOD-FORSAKEN_CREEPING_ROT_POWER.title": "Creeping Rot"
-  
+  "FORSAKENMOD-FORSAKEN_CREEPING_ROT_POWER.description": "At the end of your turn, each enemy takes damage equal to its total stacks of [gold]Ebon Plague[/gold] and [gold]Necrotic Plague[/gold].",
+  "FORSAKENMOD-FORSAKEN_CREEPING_ROT_POWER.smartDescription": "At the end of your turn, each enemy takes damage equal to its total stacks of [gold]Ebon Plague[/gold] and [gold]Necrotic Plague[/gold].",
+  "FORSAKENMOD-FORSAKEN_CREEPING_ROT_POWER.title": "Creeping Rot"
 }

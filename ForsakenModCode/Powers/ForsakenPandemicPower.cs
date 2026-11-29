@@ -1,52 +1,27 @@
-﻿using System.Threading.Tasks;
-using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Models;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
 
-public sealed class
-    ForsakenPandemicPower
-    : ForsakenModPower
+public sealed class ForsakenPandemicPower : ForsakenModPower
 {
-    public override
-        PowerType Type
-        => PowerType.Buff;
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [ForsakenHoverTips.Virulent, HoverTipFactory.Static(StaticHoverTip.Block)];
 
-    public override
-        PowerStackType StackType
-        => PowerStackType.Counter;
+    public override PowerType Type => PowerType.Buff;
+    public override PowerStackType StackType => PowerStackType.Counter;
 
-    // -------------------------------------------------
-    // VIRULENT PLAYED
-    // -------------------------------------------------
-    public async Task
-        OnVirulentPlayed(
-            PlayerChoiceContext ctx,
-            CardModel card)
+    public override async Task AfterCardPlayed(PlayerChoiceContext context, CardPlay play)
     {
-        if (
-            !card.Keywords.Contains(
-                ForsakenKeywords
-                    .Virulent
-            )
-        )
-        {
+        if (play.Player != Owner.Player || !ForsakenKeywordModel.WasVirulent(play))
             return;
-        }
 
-        this.Flash();
-
-        await CreatureCmd
-            .GainBlock(
-                this.Owner,
-                this.Amount,
-                ValueProp.Unpowered,
-                null
-            );
+        Flash();
+        await CreatureCmd.GainBlock(Owner, Amount, ValueProp.Unpowered, null);
     }
 }

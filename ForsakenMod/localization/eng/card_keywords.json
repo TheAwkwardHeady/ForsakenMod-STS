@@ -1,18 +1,12 @@
 {
-  "FORSAKENMOD-PLAGUED.description": "Creates a random Plague Card in Hand",
+  "FORSAKENMOD-PLAGUED.description": "When you play this card, add a random [gold]Plague card[/gold] into your Hand. Upgraded cards add upgraded Plague cards.",
   "FORSAKENMOD-PLAGUED.title": "Plagued",
-  
-  "FORSAKENMOD-VIRULENT.description": "Plays when Drawn. Exhausts.",
+  "FORSAKENMOD-VIRULENT.description": "When drawn, automatically play this card. If it plays successfully, draw a replacement. Exhausts.",
   "FORSAKENMOD-VIRULENT.title": "Virulent",
-
-  "FORSAKENMOD-EMPOWER.description": "Discard X card, Sum their cost.",
+  "FORSAKENMOD-EMPOWER.description": "Discard up to the stated number of cards. X is their total current energy cost. X-cost cards contribute 0.",
   "FORSAKENMOD-EMPOWER.title": "Empower",
-
-  "FORSAKENMOD-RAISE.description": "Dies at the end of your turn. Dealing its stacks as Damage to a random Enemy.",
-  "FORSAKENMOD-RAISE.title": "Ghoul",
-
-  "FORSAKENMOD-CORRUPTED.description": "Increased Cost, removed when Played.",
+  "FORSAKENMOD-RAISE.description": "Summon a Ghoul with the stated power. If your slots are full, the oldest Ghoul attacks and dies before the new one takes its place.",
+  "FORSAKENMOD-RAISE.title": "Raise",
+  "FORSAKENMOD-CORRUPTED.description": "Costs additional energy until played. Each application increases the cost by 1.",
   "FORSAKENMOD-CORRUPTED.title": "Corrupted"
-  
-  
 }

@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -15,6 +17,8 @@ public sealed class
     ForsakenCreepingRotPower
     : ForsakenModPower
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => ForsakenHoverTips.PlagueDebuffs;
+
     public override PowerType
         Type
         => PowerType.Buff;
@@ -95,8 +99,7 @@ public sealed class
                     enemy,
                     plagueAmount,
                     ValueProp.Unpowered,
-                    this.Owner,
-                    null
+                    this.Owner
                 );
         }
 

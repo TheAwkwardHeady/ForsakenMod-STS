@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using ForsakenMod.ForsakenModCode.Helpers;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -36,13 +37,13 @@ public sealed class ForsakenDeathPactCard : ForsakenModCard
     // -------------------------------------------------
     // HOVER (Plating tooltip)
     // -------------------------------------------------
-    protected override IEnumerable<IHoverTip> ExtraHoverTips
-    {
-        get
-        {
-            yield return HoverTipFactory.FromPower<PlatingPower>();
-        }
-    }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [
+            .. base.ExtraHoverTips,
+            ForsakenHoverTips.Consume,
+            ForsakenHoverTips.Ghoul,
+            HoverTipFactory.FromPower<PlatingPower>(),
+        ];
 
     // -------------------------------------------------
     // PLAY

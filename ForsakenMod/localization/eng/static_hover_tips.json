@@ -1,3 +1,16 @@
 {
-  
+  "FORSAKENMOD-GHOUL.title": "Ghoul",
+  "FORSAKENMOD-GHOUL.description": "At the end of your turn, a Ghoul deals damage equal to its power to a random enemy, then dies. You can have up to 6 Ghoul Slots.",
+  "FORSAKENMOD-CONSUME_GHOUL.title": "Consume",
+  "FORSAKENMOD-CONSUME_GHOUL.description": "Kill the specified Ghoul without making it attack. This triggers the Ghoul's death effects.",
+  "FORSAKENMOD-PLAGUE_CARDS.title": "Plague Cards",
+  "FORSAKENMOD-PLAGUE_CARDS.description": "Ebon Plague, Necrotic Plague, Blood Plague, and Undeath Plague are Plague cards. Each has Virulent.",
+  "FORSAKENMOD-BLOOD_CARDS.title": "Blood Cards",
+  "FORSAKENMOD-BLOOD_CARDS.description": "Blood cards include Blood Aura, Blood Boil, Blood Pact, Blood Plague, Blood Rite, Blood Scythe, Blood Strike, and Blood Tap.",
+  "FORSAKENMOD-POISONED_GHOUL.title": "Poisoned",
+  "FORSAKENMOD-POISONED_GHOUL.description": "When a Poisoned Ghoul attacks, it applies Poison equal to its power in place of its usual damage.",
+  "FORSAKENMOD-VIRULENT_DRAW_COUNT.title": "Virulent in Draw Pile",
+  "FORSAKENMOD-VIRULENT_DRAW_COUNT.description": "Counts the [gold]Virulent[/gold] cards in your Draw Pile. When drawn, they play automatically. Each successful play draws a replacement card.",
+  "FORSAKENMOD-VIRULENT_DISCARD_COUNT.title": "Virulent in Discard Pile",
+  "FORSAKENMOD-VIRULENT_DISCARD_COUNT.description": "Counts the [gold]Virulent[/gold] cards in your Discard Pile. Once shuffled into your Draw Pile, they play automatically when drawn. Each successful play draws a replacement card."
 }

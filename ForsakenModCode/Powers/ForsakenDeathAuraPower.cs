@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using BaseLib.Abstracts;
@@ -17,6 +18,8 @@ namespace ForsakenMod.ForsakenModCode.Powers;
 public sealed class ForsakenDeathAuraPower
     : CustomPowerModel
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [ForsakenHoverTips.Raise, ForsakenHoverTips.Ghoul];
+
     // -------------------------------------------------
     // POWER TYPE
     // -------------------------------------------------
@@ -72,7 +75,7 @@ public sealed class ForsakenDeathAuraPower
 
         await queue.Channel(
             ghoul,
-            new ThrowingPlayerChoiceContext()
+            ForsakenChoiceContext.ForCurrentAction()
         );
     }
 
@@ -80,7 +83,7 @@ public sealed class ForsakenDeathAuraPower
     // APPLY / REMOVE
     // -------------------------------------------------
     public override async Task AfterApplied(
-        Creature source,
+        Creature? source,
         MegaCrit.Sts2.Core.Models.CardModel? sourceCard)
     {
         await base.AfterApplied(

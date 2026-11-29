@@ -1,4 +1,6 @@
-﻿using System.Threading.Tasks;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -14,6 +16,10 @@ public sealed class
     ForsakenCreepingRotCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, .. ForsakenHoverTips.PlagueDebuffs];
+
+
     public
         ForsakenCreepingRotCard()
         : base(

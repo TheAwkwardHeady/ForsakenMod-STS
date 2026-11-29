@@ -54,7 +54,7 @@ public sealed class ForsakenScarletRotCard : ForsakenModCard
         // ------------------
         // CREATE BLOOD PLAGUES (into discard)
         // ------------------
-        for (int i = 0; i < empowerValue; i++)
+        for (int i = 0; i < empowerValue && PlaguedHelper.CanGenerate(Owner); i++)
         {
             CardCmd.PreviewCardPileAdd(
                 await CardPileCmd.AddGeneratedCardToCombat(

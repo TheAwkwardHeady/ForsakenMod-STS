@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -127,16 +127,6 @@ public sealed class
                 ctx,
                 1,
                 owner
-            );
-
-        // ------------------
-        // LET VIRULENT
-        // RESOLVE
-        // ------------------
-        await Cmd
-            .CustomScaledWait(
-                0.2f,
-                0.35f
             );
 
         // ------------------

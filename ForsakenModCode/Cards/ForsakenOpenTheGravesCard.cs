@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Character;
@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
 using ForsakenMod.ForsakenModCode.Ghouls;
 using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -93,66 +94,18 @@ public sealed class
             return;
         }
 
-        // ------------------
-        // CARD CREATION SOURCE
-        // ------------------
-        var sourceCard =
-            PileType
-                .Draw
-                .GetPile(
-                    owner
-                )
-                .Cards
-                .FirstOrDefault()
-
-            ??
-
-            PileType
-                .Discard
-                .GetPile(
-                    owner
-                )
-                .Cards
-                .FirstOrDefault();
-
-        if (
-            sourceCard
-                ?.CardScope
-            == null
-        )
-        {
+        if (creature.CombatState is not { } combat)
             return;
-        }
 
-        // ------------------
-        // CREATE UNDEATHS
-        // ------------------
-        for (
-            int i = 0;
-            i < raiseValue;
-            i++
-        )
+        var results = new List<CardPileAddResult>();
+        for (int i = 0; i < raiseValue && PlaguedHelper.CanGenerate(owner); i++)
         {
-            var plague =
-                sourceCard
-                    .CardScope
-                    .CreateCard<
-                        ForsakenUndeathPlagueCard>(
-                        owner
-                    );
-
-            await CardPileCmd
-                .Add(
-                    plague,
-                    PileType
-                        .Discard
-                        .GetPile(
-                            owner
-                        )
-                );
+            var plague = combat.CreateCard<ForsakenUndeathPlagueCard>(owner);
+            results.Add(await CardPileCmd.AddGeneratedCardToCombat(plague, PileType.Discard, owner));
         }
+        PlaguedHelper.PreviewGeneratedCards(results);
     }
-    
+
     // -------------------------------------------------
     // RED GLOW
     // -------------------------------------------------
@@ -190,18 +143,12 @@ public sealed class
 // -------------------------------------------------
 // HOVER
 // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
-    {
-        get
-        {
-            yield return
-                HoverTipFactory
-                    .FromCard<
-                        ForsakenUndeathPlagueCard>();
-        }
-    }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [
+            .. base.ExtraHoverTips,
+            ForsakenHoverTips.Consume,
+            ForsakenHoverTips.Ghoul,
+        ];
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------

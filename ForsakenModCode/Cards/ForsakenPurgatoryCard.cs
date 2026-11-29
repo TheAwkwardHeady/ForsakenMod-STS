@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -98,58 +99,47 @@ public sealed class
     // ------------------
     // EFFECT
     // ------------------
-    protected override
-        async Task OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var drawPile =
-            PileType
-                .Draw
-                .GetPile(
-                    this.Owner
-                );
-
-        int amount =
-            drawPile
-                .Cards
-                .Count;
-
-        if (
-            amount <= 0
-        )
-        {
+        var owner = Owner;
+        var creature = owner.Creature;
+        if (creature.CombatState is not { } combat)
             return;
-        }
 
-        await CardPileCmd
-            .Draw(
-                ctx,
-                amount,
-                this.Owner
-            );
+        var hand = PileType.Hand.GetPile(owner);
+
+        while (hand.Cards.Count < CardPile.MaxCardsInHand && creature.IsAlive
+            && creature.CombatState == combat && !CombatManager.Instance.IsOverOrEnding)
+        {
+            if (await CardPileCmd.Draw(ctx, owner) == null)
+                break;
+        }
     }
 
     // ------------------
     // GOLD GLOW
     // ------------------
-    public bool
-        ShouldApplyGoldGlow(
-            CardModel card)
+    protected override bool ShouldGlowGoldInternal
     {
-        var discard =
-            PileType
-                .Discard
-                .GetPile(
-                    this.Owner
-                );
+        get
+        {
+            if (Pile?.Type != PileType.Hand)
+                return false;
 
-        return
-            discard
-                .Cards
-                .Count
-            >=
-            DiscardThreshold;
+            var discard =
+                PileType
+                    .Discard
+                    .GetPile(
+                        this.Owner
+                    );
+
+            return
+                discard
+                    .Cards
+                    .Count
+                >=
+                DiscardThreshold;
+        }
     }
 
     // ------------------

@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -14,6 +16,8 @@ public sealed class
     ForsakenTemporaryRaisePower
     : ForsakenModPower
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [ForsakenHoverTips.Raise];
+
     public override PowerType
         Type
         => PowerType.Buff;

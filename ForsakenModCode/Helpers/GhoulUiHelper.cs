@@ -1,743 +1,268 @@
-﻿using System;
-using System.Linq;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Godot;
-
-using MegaCrit.Sts2.Core.Entities.Players;
-using MegaCrit.Sts2.Core.Nodes.Rooms;
-
+using ForsakenMod.ForsakenModCode.Config;
 using ForsakenMod.ForsakenModCode.Ghouls;
+using Godot;
+using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 
 namespace ForsakenMod.ForsakenModCode.Helpers;
 
-public static class GhoulUiHelper
+public sealed class GhoulUiHelper
 {
-    private static Node2D? _root;
-    private static Player? _player;
-
-    private static Node2D? _slotLayer;
-    private static Node2D? _ghoulLayer;
-
+    private const string GhoulIdMeta = "ghoul_id";
+    private const string GhoulLayerMeta = "forsaken_ghoul_layer";
+    private const float RemoteScale = 0.6f;
     private static PackedScene? _ghoulScene;
+    
+    private static readonly (Vector2 Position, int DepthOffset)[] SemicircleSlots =
+    [
+        (new Vector2(178f, 80f), 4),
+        (new Vector2(186f, -174f), 0),
+        (new Vector2(284f, -56f), 2),
+        (new Vector2(402f, 80f), 4),
+        (new Vector2(376f, -174f), 0),
+        (new Vector2(506f, -56f), 2)
+    ];
 
-    private static readonly List<Node2D>
-        _slots = new();
+    private readonly Player _player;
+    private readonly bool _isLocal;
+    private readonly Node2D? _root;
+    private readonly Node2D? _coopRenderRoot;
+    private readonly Node2D? _slotLayer;
+    private readonly Node2D? _ghoulLayer;
+    private readonly List<Sprite2D> _slots = [];
 
-    private static int _lastCapacity = -1;
+    private GhoulQueue? _queue;
+    private GhoulLayout _lastLayout;
 
-    // -------------------------------------------------
-    // VALIDATION
-    // -------------------------------------------------
-    private static bool IsValid(
-        Node? node)
+    internal static Node2D? FindGhoulAnchor(Node root)
     {
-        return node != null
-            && GodotObject
-                .IsInstanceValid(
-                    node
-                );
-    }
+        if (root is Node2D anchor && root.Name.ToString().Contains("GhoulAnchor"))
+            return anchor;
 
-    private static bool ValidateCore()
-    {
-        return IsValid(_root)
-            && IsValid(_slotLayer)
-            && IsValid(_ghoulLayer)
-            && _player != null;
-    }
-// -------------------------------------------------
-// FIND GHOUL ANCHOR
-// -------------------------------------------------
-    private static Node2D?
-        FindGhoulAnchor(
-            Node root)
-    {
-
-
-        if (
-            root.Name
-                .ToString()
-                .Contains(
-                    "GhoulAnchor"
-                )
-            && root
-                is Node2D n
-        )
+        foreach (Node child in root.GetChildren())
         {
-
-
-            return n;
-        }
-
-        foreach (
-            Node child
-            in root.GetChildren()
-        )
-        {
-            var found =
-                FindGhoulAnchor(
-                    child
-                );
-
-            if (found != null)
-            {
+            if (FindGhoulAnchor(child) is { } found)
                 return found;
-            }
         }
 
         return null;
     }
-    // -------------------------------------------------
-    // INIT
-    // -------------------------------------------------
-    public static void InitWorld(
-        Player player)
+
+    internal static Node2D? FindGhoulLayer(Node root)
+    {
+        var anchor = FindGhoulAnchor(root);
+        return anchor != null && anchor.HasMeta(GhoulLayerMeta)
+            ? anchor.GetMeta(GhoulLayerMeta).AsGodotObject() as Node2D
+            : null;
+    }
+
+    public GhoulUiHelper(Player player, NCreature creature)
     {
         _player = player;
-
-        var playerNode =
-            NCombatRoom.Instance?
-            .GetCreatureNode(
-                player.Creature
-            );
-
-        if (!IsValid(playerNode))
+        _isLocal = LocalContext.IsMe(player);
+        _root = FindGhoulAnchor(creature);
+        if (_root == null)
             return;
 
-        _root =
-            FindGhoulAnchor(
-                playerNode!
-            );
-
-
-
-        if (!IsValid(_root))
+        if (player.RunState.Players.Count > 1 && creature.GetParent() is CanvasItem allyContainer)
         {
-            return;
+            // Share the players' draw layer and enter it before their sprites.
+            var renderRoot = new Node2D { Name = "ForsakenGhoulVisuals" };
+            allyContainer.AddChild(renderRoot);
+            allyContainer.MoveChild(renderRoot, 0);
+            renderRoot.GlobalTransform = _root.GlobalTransform;
+            _root.AddChild(new RemoteTransform2D { RemotePath = renderRoot.GetPath() });
+            _coopRenderRoot = renderRoot;
         }
 
-        
+        _slotLayer = new Node2D { Name = "SlotLayer", ZIndex = _coopRenderRoot == null ? 1 : 0, Visible = _isLocal };
+        _ghoulLayer = new Node2D { Name = "GhoulLayer", ZIndex = _coopRenderRoot == null ? 2 : 0 };
+        if (!_isLocal)
+            _ghoulLayer.Modulate = new Color(1f, 1f, 1f, 0.72f);
 
-        // -----------------------------
-        // CLEAN OLD
-        // -----------------------------
-        _root!
-            .GetNodeOrNull(
-                "SlotLayer"
-            )
-            ?.QueueFree();
+        var renderParent = _coopRenderRoot ?? _root;
+        renderParent.AddChild(_slotLayer);
+        renderParent.AddChild(_ghoulLayer);
+        _root.SetMeta(GhoulLayerMeta, _ghoulLayer);
+        UpdateBinding();
+    }
 
-        _root!
-            .GetNodeOrNull(
-                "GhoulLayer"
-            )
-            ?.QueueFree();
+    public void UpdateBinding()
+    {
+        if (_root == null)
+            return;
 
-        // -----------------------------
-        // LAYERS
-        // -----------------------------
-        _slotLayer =
-            new Node2D
-            {
-                Name =
-                    "SlotLayer",
+        var queue = GhoulComponent.Get(_player.Creature);
+        if (queue == _queue)
+            return;
 
-                ZIndex = 1
-            };
+        Unbind();
+        _queue = queue;
+        if (_queue == null)
+            return;
 
-        _ghoulLayer =
-            new Node2D
-            {
-                Name =
-                    "GhoulLayer",
-
-                ZIndex = 2
-            };
-
-        _root.AddChild(
-            _slotLayer
-        );
-
-        _root.AddChild(
-            _ghoulLayer
-        );
-
-        // -----------------------------
-        // BIND QUEUE
-        // -----------------------------
-        var queue =
-            GhoulComponent
-            .GetOrCreate(
-                player.Creature
-            );
-
-        queue.OnGhoulsChanged
-            -= OnChanged;
-
-        queue.OnGhoulsChanged
-            += OnChanged;
-
-        _slots.Clear();
-        _lastCapacity = -1;
+        _queue.OnGhoulsChanged += Refresh;
+        if (_isLocal)
+            ForsakenConfig.GhoulSlotLayoutChanged += Refresh;
 
         Refresh();
     }
 
-    private static void OnChanged()
+    public void Unbind()
     {
-        Refresh();
+        if (_queue != null)
+            _queue.OnGhoulsChanged -= Refresh;
+        if (_isLocal)
+            ForsakenConfig.GhoulSlotLayoutChanged -= Refresh;
+        _queue = null;
     }
 
-    // -------------------------------------------------
-    // REFRESH
-    // -------------------------------------------------
-    public static void Refresh()
+    public void Detach()
     {
-        if (!ValidateCore())
+        Unbind();
+        if (GodotObject.IsInstanceValid(_root))
+            _root!.RemoveMeta(GhoulLayerMeta);
+        if (GodotObject.IsInstanceValid(_coopRenderRoot))
+        {
+            _coopRenderRoot!.Hide();
+            _coopRenderRoot.QueueFree();
+        }
+    }
+
+    private void Refresh()
+    {
+        if (_queue is not { } queue || _slotLayer == null || _ghoulLayer == null
+            || !GodotObject.IsInstanceValid(_slotLayer) || !GodotObject.IsInstanceValid(_ghoulLayer))
             return;
 
-        var queue =
-            GhoulComponent.Get(
-                _player!.Creature
-            );
-
-        if (queue == null)
-            return;
-
-        // -----------------------------
-        // REBUILD SLOTS
-        // -----------------------------
-        if (
-            _lastCapacity
-            != queue.Capacity
-        )
+        var layout = _isLocal ? ForsakenConfig.GhoulSlotLayout : GhoulLayout.Default;
+        if (_slots.Count != queue.Capacity || _lastLayout != layout)
         {
-            BuildSlots(
-                queue.Capacity
-            );
-
-            _lastCapacity =
-                queue.Capacity;
+            BuildSlots(_slotLayer, queue.Capacity, layout);
+            _lastLayout = layout;
         }
 
-        // -----------------------------
-        // LOAD GHOUL SCENE
-        // -----------------------------
-        if (_ghoulScene == null)
+        for (var i = 0; i < _slots.Count; i++)
         {
-            _ghoulScene =
-                GD.Load<PackedScene>(
-                    "res://ForsakenMod/scenes/creature_visuals/ghoul_entry.tscn"
-                );
+            bool occupied = i < queue.Ghouls.Count;
+            _slots[i].Modulate = new Color(1f, 1f, 1f, occupied ? 0.9f : 0.35f);
         }
 
+        _ghoulScene ??= GD.Load<PackedScene>("res://ForsakenMod/scenes/creature_visuals/ghoul_entry.tscn");
         if (_ghoulScene == null)
             return;
 
-        var existing =
-            _ghoulLayer!
-            .GetChildren()
+        var existing = _ghoulLayer.GetChildren()
             .OfType<Node2D>()
-            .Where(n =>
-                n.HasMeta(
-                    "ghoul_id"
-                ))
-            .ToList();
+            .Where(node => !node.IsQueuedForDeletion() && !node.HasMeta(GhoulAnimationHelper.LeavingMeta)
+                && node.HasMeta(GhoulIdMeta))
+            .ToDictionary(node => node.GetMeta(GhoulIdMeta).AsString());
 
-        // -----------------------------
-        // REMOVE DEAD
-        // -----------------------------
-        foreach (
-            var node
-            in existing.ToList()
-        )
+        float scale = _isLocal ? 1f : RemoteScale;
+        var occupiedSlots = Enumerable.Range(0, Math.Min(queue.Ghouls.Count, _slots.Count));
+        if (_coopRenderRoot != null)
+            occupiedSlots = occupiedSlots.OrderBy(i => GetSlotPlacement(i, _slots.Count, _isLocal, layout).DepthOffset);
+        foreach (var i in occupiedSlots)
         {
-            var id =
-                node.GetMeta(
-                    "ghoul_id"
-                ).AsString();
-
-            if (
-                !queue.Ghouls.Any(
-                    g =>
-                        g.Id
-                        .ToString()
-                        == id
-                )
-            )
+            var ghoul = queue.Ghouls[i];
+            var id = ghoul.Id.ToString();
+            var slot = _slots[i];
+            var destination = slot.Position;
+            if (!existing.Remove(id, out var node))
             {
-                node.QueueFree();
-
-                existing.Remove(
-                    node
-                );
-            }
-        }
-
-        // -----------------------------
-        // ADD / UPDATE
-        // -----------------------------
-        for (
-            int i = 0;
-            i < queue.Ghouls.Count;
-            i++
-        )
-        {
-            if (
-                i >= _slots.Count
-            )
-                break;
-
-            var ghoul =
-                queue.Ghouls[i];
-
-            var id =
-                ghoul.Id
-                .ToString();
-
-            var node =
-                existing
-                .FirstOrDefault(
-                    n =>
-                        n.GetMeta(
-                            "ghoul_id"
-                        )
-                        .AsString()
-                        == id
-                );
-
-            bool isNew =
-                node == null;
-
-            if (node == null)
-            {
-                node =
-                    _ghoulScene
-                    .Instantiate<Node2D>();
-
-                node.SetMeta(
-                    "ghoul_id",
-                    id
-                );
-
-                _ghoulLayer
-                    .AddChild(
-                        node
-                    );
-            }
-
-            var target =
-                _slots[i]
-                .Position;
-
-            if (isNew)
-            {
-                // -----------------------------
-                // START UNDERGROUND
-                // -----------------------------
-                node.Position =
-                    target
-                    + new Vector2(
-                        0,
-                        100
-                    );
-
-                node.Modulate =
-                    Colors.Black;
-
-                node.Scale =
-                    new Vector2(
-                        0.85f,
-                        0.85f
-                    );
-
-                // -----------------------------
-                // RISE FROM GROUND
-                // -----------------------------
-                var tween =
-                    node.CreateTween();
-
-                tween
-                    .SetParallel(
-                        true
-                    );
-
-                tween
-                    .TweenProperty(
-                        node,
-                        "position",
-                        target,
-                        0.35f
-                    );
-
-                tween
-                    .TweenProperty(
-                        node,
-                        "modulate",
-                        Colors.White,
-                        0.35f
-                    );
-
-                tween
-                    .TweenProperty(
-                        node,
-                        "scale",
-                        Vector2.One,
-                        0.25f
-                    );
+                node = _ghoulScene.Instantiate<Node2D>();
+                node.SetMeta(GhoulIdMeta, id);
+                _ghoulLayer.AddChild(node);
+                AnimateSummon(node, destination, scale);
             }
             else
             {
-                node.CreateTween()
-                    .TweenProperty(
-                        node,
-                        "position",
-                        target,
-                        0.15f
-                    );
+                node.CreateTween().TweenProperty(node, "position", destination, 0.15f);
+            }
+            node.ZIndex = slot.ZIndex;
+            if (_coopRenderRoot != null && node.GetIndex() != _ghoulLayer.GetChildCount() - 1)
+                _ghoulLayer.MoveChild(node, _ghoulLayer.GetChildCount() - 1);
+
+            if (node.GetNodeOrNull<Control>("Visual") is { } visual)
+            {
+                visual.Modulate = ghoul.Mode switch
+                {
+                    GhoulMode.Poisoned => new Color(0.45f, 1f, 0.45f),
+                    GhoulMode.Plagued => new Color(0.8f, 0.45f, 1f),
+                    _ => Colors.White
+                };
             }
 
-            var label =
-                node.GetNodeOrNull<
-                    Label>(
-                    "Visual/Label"
-                );
-
-            if (label != null)
+            if (node.GetNodeOrNull<Label>("Visual/Label") is { } label)
             {
-                label.Text =
-                    ghoul.Stacks
-                        .ToString();
-            }
-
-// -----------------------------
-// MODE TINT
-// -----------------------------
-            switch (
-                ghoul.Mode
-            )
-            {
-                case GhoulMode
-                    .Poisoned:
-
-                    node.Modulate =
-                        new Color(
-                            0.45f,
-                            1f,
-                            0.45f
-                        );
-
-                    break;
-
-                case GhoulMode
-                    .Plagued:
-
-                    node.Modulate =
-                        new Color(
-                            0.8f,
-                            0.45f,
-                            1f
-                        );
-
-                    break;
-
-                default:
-
-                    node.Modulate =
-                        Colors.White;
-
-                    break;
+                label.Visible = _isLocal;
+                if (_isLocal)
+                    label.Text = ghoul.Stacks.ToString();
             }
         }
 
-        UpdateSlotVisuals(
-            queue.Ghouls.Count
-        );
+        foreach (var node in existing.Values)
+            node.QueueFree();
     }
 
-    // -------------------------------------------------
-    // BUILD SLOTS
-    // -------------------------------------------------
-    private static void BuildSlots(
-        int capacity)
+    private static void AnimateSummon(Node2D node, Vector2 destination, float scale)
     {
-        foreach (
-            var child
-            in _slotLayer!
-            .GetChildren()
-        )
-        {
-            child.QueueFree();
-        }
+        node.Position = destination + Vector2.Down * (100f * scale);
+        node.Modulate = Colors.Black;
+        node.Scale = Vector2.One * (0.85f * scale);
 
+        var tween = node.CreateTween().SetParallel(true);
+        tween.TweenProperty(node, "position", destination, 0.35f);
+        tween.TweenProperty(node, "modulate", Colors.White, 0.35f);
+        tween.TweenProperty(node, "scale", Vector2.One * scale, 0.25f);
+    }
+
+    private void BuildSlots(Node2D slotLayer, int capacity, GhoulLayout layout)
+    {
+        foreach (var slot in _slots)
+        {
+            slotLayer.RemoveChild(slot);
+            slot.QueueFree();
+        }
         _slots.Clear();
 
-        var texture =
-            GD.Load<Texture2D>(
-                "res://ForsakenMod/images/ghoulslot.png"
-            );
-
-        const float sideSpacingX =
-            190f;
-
-        const float verticalSpacing =
-            100f;
-
-        const float baseY =
-            -100f;
-
-        const float stagger =
-            125f;
-
-        int leftCount =
-            capacity / 2;
-
-        int rightCount =
-            capacity
-            - leftCount;
-
-        for (
-            int i = 0;
-            i < leftCount;
-            i++
-        )
+        var texture = GD.Load<Texture2D>("res://ForsakenMod/images/ghoulslot.png");
+        for (var i = 0; i < capacity; i++)
         {
-            var slot =
-                CreateSlot(
-                    texture,
-                    -sideSpacingX,
-                    i,
-                    leftCount,
-                    verticalSpacing,
-                    baseY,
-                    -stagger
-                );
-
-            _slotLayer
-                .AddChild(
-                    slot
-                );
-
-            _slots.Add(
-                slot
-            );
-        }
-
-        for (
-            int i = 0;
-            i < rightCount;
-            i++
-        )
-        {
-            var slot =
-                CreateSlot(
-                    texture,
-                    sideSpacingX,
-                    i,
-                    rightCount,
-                    verticalSpacing,
-                    baseY,
-                    stagger
-                );
-
-            _slotLayer
-                .AddChild(
-                    slot
-                );
-
-            _slots.Add(
-                slot
-            );
-        }
-    }
-
-    // -------------------------------------------------
-    // CREATE SLOT
-    // -------------------------------------------------
-    private static Node2D CreateSlot(
-        Texture2D texture,
-        float baseX,
-        int index,
-        int count,
-        float verticalSpacing,
-        float baseY,
-        float stagger)
-    {
-        var slot =
-            new Node2D();
-
-        float startY =
-            -((count - 1)
-            * verticalSpacing)
-            / 2f;
-
-        float y =
-            startY
-            + (index
-            * verticalSpacing);
-
-        float x =
-            baseX;
-
-        if (
-            index
-            == count / 2
-        )
-        {
-            x += stagger;
-        }
-
-        slot.Position =
-            new Vector2(
-                x,
-                baseY + y
-            );
-
-        var sprite =
-            new Sprite2D
+            var (position, depthOffset) = GetSlotPlacement(i, capacity, _isLocal, layout);
+            var slot = new Sprite2D
             {
-                Texture =
-                    texture,
-
-                Centered =
-                    true,
-
-                Scale =
-                    new Vector2(
-                        0.5f,
-                        0.5f
-                    ),
-
-                Modulate =
-                    new Color(
-                        1,
-                        1,
-                        1,
-                        0.35f
-                    )
+                Texture = texture,
+                Position = position,
+                ZIndex = _coopRenderRoot == null ? depthOffset : 0,
+                Scale = Vector2.One * (_isLocal ? 0.5f : 0.5f * RemoteScale)
             };
-
-        slot.AddChild(
-            sprite
-        );
-
-        return slot;
-    }
-
-// -------------------------------------------------
-// SLOT VISUALS
-// -------------------------------------------------
-    private static void UpdateSlotVisuals(
-        int activeCount)
-    {
-        for (
-            int i = 0;
-            i < _slots.Count;
-            i++
-        )
-        {
-            var sprite =
-                _slots[i]
-                    .GetChildOrNull<
-                        Sprite2D>(0);
-
-            if (sprite == null)
-                continue;
-
-            sprite.Modulate =
-                i < activeCount
-                    ? new Color(
-                        1,
-                        1,
-                        1,
-                        0.9f
-                    )
-                    : new Color(
-                        1,
-                        1,
-                        1,
-                        0.35f
-                    );
+            slotLayer.AddChild(slot);
+            _slots.Add(slot);
         }
     }
-    // -------------------------------------------------
-// SLOT LOOKUP
-// -------------------------------------------------
-    public static Vector2?
-        GetSlotPosition(
-            Guid ghoulId)
+
+    private static (Vector2 Position, int DepthOffset) GetSlotPlacement(
+        int index, int capacity, bool isLocal, GhoulLayout layout)
     {
-        if (_player == null)
-            return null;
-
-        var queue =
-            GhoulComponent.Get(
-                _player.Creature
-            );
-
-        if (queue == null)
-            return null;
-
-        int index =
-            queue.Ghouls
-                .ToList()
-                .FindIndex(
-                    g =>
-                        g.Id
-                        == ghoulId
-                );
-
-        if (
-            index < 0
-            || index >= _slots.Count
-        )
+        if (!isLocal)
         {
-            return null;
+            // Put the compact rows next to the teammate's body, filling the center first.
+            int column = (index % 3) switch { 1 => -1, 2 => 1, _ => 0 };
+            return (new Vector2(220f + column * 92f, -20f - (index / 3) * 110f), 0);
         }
 
-        // IMPORTANT:
-        // local slot position
-        return _slots[index]
-            .Position;
-    }
-    
-    // -------------------------------------------------
-// SLOT LOOKUP (GLOBAL)
-// -------------------------------------------------
-    public static Vector2?
-        GetSlotGlobalPosition(
-            Guid ghoulId)
-    {
-        if (_player == null)
-            return null;
+        if (layout == GhoulLayout.Semicircle)
+            return SemicircleSlots[index];
 
-        var queue =
-            GhoulComponent.Get(
-                _player.Creature
-            );
-
-        if (queue == null)
-            return null;
-
-        int index =
-            queue.Ghouls
-                .ToList()
-                .FindIndex(
-                    g =>
-                        g.Id
-                        == ghoulId
-                );
-
-        if (
-            index < 0
-            || index >= _slots.Count
-        )
-        {
-            return null;
-        }
-
-        return _slots[index]
-            .GlobalPosition;
+        // Preserve the original spread and slot order for the local player's default.
+        int leftCount = capacity / 2;
+        bool isLeft = index < leftCount;
+        int sideCount = isLeft ? leftCount : capacity - leftCount;
+        int sideIndex = isLeft ? index : index - leftCount;
+        float x = 190f + (sideIndex == sideCount / 2 ? 125f : 0f);
+        float y = -100f + (sideIndex - (sideCount - 1) / 2f) * 100f;
+        return (new Vector2(isLeft ? -x : x, y), 0);
     }
 }

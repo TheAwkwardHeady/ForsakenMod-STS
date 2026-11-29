@@ -1,11 +1,11 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Commands;
 
-using ForsakenMod.ForsakenModCode.Character;
+using ForsakenMod.ForsakenModCode.Models;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
 
@@ -37,21 +37,16 @@ public sealed class ForsakenVileContagionPower : ForsakenModPower
         PlayerChoiceContext ctx,
         CardPlay play)
     {
-        var card = play?.Card;
-        if (card == null)
-            return;
-
         // ------------------
         // OWNER CHECK (FIXED)
         // ------------------
-        if (card.Owner != this.Owner.Player)
+        if (play.Player != this.Owner.Player)
             return;
 
         // ------------------
-        // VIRULENT CHECK (FIXED)
+        // VIRULENT AT PLAY TIME
         // ------------------
-        if (card.Keywords == null ||
-            !card.Keywords.Contains(ForsakenKeywords.Virulent))
+        if (!ForsakenKeywordModel.WasVirulent(play))
             return;
 
         // ------------------

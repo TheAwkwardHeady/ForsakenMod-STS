@@ -145,7 +145,8 @@ public sealed class
                 hitCount
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target

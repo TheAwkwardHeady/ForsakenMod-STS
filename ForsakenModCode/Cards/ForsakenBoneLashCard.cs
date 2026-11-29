@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -11,14 +11,12 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 
-using ForsakenMod.ForsakenModCode.Interfaces;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class
     ForsakenBoneLashCard
-    : ForsakenModCard,
-      IGoldGlowProvider
+    : ForsakenModCard
 {
     public override bool
         GainsBlock
@@ -103,38 +101,42 @@ public sealed class
 // GOLD GLOW
 // ANY VALID TARGET
 // -------------------------------------------------
-    public bool
-        ShouldApplyGoldGlow(
-            CardModel card)
+    protected override bool ShouldGlowGoldInternal
     {
-        var combat =
-            this
-                .CombatState;
-
-        if (
-            combat == null
-        )
+        get
         {
-            return false;
-        }
+            if (Pile?.Type != PileType.Hand)
+                return false;
 
-        return
-            combat
-                .HittableEnemies
-                .Any(
-                    enemy =>
-                        enemy.IsAlive
-                        &&
-                        enemy
-                            .Powers
-                            .Any(
-                                p =>
-                                    p.Type
-                                    ==
-                                    PowerType
-                                        .Debuff
-                            )
-                );
+            var combat =
+                this
+                    .CombatState;
+
+            if (
+                combat == null
+            )
+            {
+                return false;
+            }
+
+            return
+                combat
+                    .HittableEnemies
+                    .Any(
+                        enemy =>
+                            enemy.IsAlive
+                            &&
+                            enemy
+                                .Powers
+                                .Any(
+                                    p =>
+                                        p.Type
+                                        ==
+                                        PowerType
+                                            .Debuff
+                                )
+                    );
+        }
     }
 
     // -------------------------------------------------
@@ -192,7 +194,8 @@ public sealed class
                     .BaseValue
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target

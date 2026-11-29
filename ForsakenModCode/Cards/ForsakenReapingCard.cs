@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -7,12 +7,11 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.HoverTips;
 using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Interfaces;
 using MegaCrit.Sts2.Core.Entities.Players;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
-public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
+public sealed class ForsakenReapingCard : ForsakenModCard
 {
     public ForsakenReapingCard()
         : base(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
@@ -46,47 +45,17 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
     // -------------------------------------------------
     // HOVER PREVIEW 
     // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
+    protected override IEnumerable<IHoverTip> ExtraHoverTips
     {
         get
         {
-            // Canonical cards do not have owners
-            if (
-                !this.IsMutable
-            )
-            {
-                yield break;
-            }
+            foreach (var tip in base.ExtraHoverTips)
+                yield return tip;
+            yield return HoverTipFactory.FromKeyword(CardKeyword.Exhaust);
+            yield return EnergyHoverTip;
 
-            var owner =
-                this.Owner;
-
-            if (
-                owner == null
-            )
-            {
-                yield break;
-            }
-
-            var best =
-                GetBestVirulentFromDiscard(
-                    owner
-                );
-
-            if (
-                best == null
-            )
-            {
-                yield break;
-            }
-
-            yield return
-                HoverTipFactory
-                    .FromCard(
-                        best
-                    );
+            if (CombatState != null && GetBestVirulentFromDiscard(Owner) is { } best and not PlagueCard)
+                yield return HoverTipFactory.FromCard(best);
         }
     }
 
@@ -111,7 +80,7 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
         int cost = target.EnergyCost.GetResolved();
 
         // Exhaust the card
-        await CardPileCmd.Add(target, PileType.Exhaust);
+        await CardCmd.Exhaust(ctx, target);
 
         // Gain energy
         int energyGain = cost >= 2 ? 2 : 1;
@@ -137,17 +106,23 @@ public sealed class ForsakenReapingCard : ForsakenModCard, IGoldGlowProvider
     // -------------------------------------------------
     // GOLD GLOW (high value target)
     // -------------------------------------------------
-    public bool ShouldApplyGoldGlow(CardModel card)
+    protected override bool ShouldGlowGoldInternal
     {
-        var owner = this.Owner;
-        if (owner == null)
-            return false;
+        get
+        {
+            if (Pile?.Type != PileType.Hand)
+                return false;
 
-        var best = GetBestVirulentFromDiscard(owner);
-        if (best == null)
-            return false;
+            var owner = this.Owner;
+            if (owner == null)
+                return false;
 
-        return best.EnergyCost.GetResolved() >= 1;
+            var best = GetBestVirulentFromDiscard(owner);
+            if (best == null)
+                return false;
+
+            return best.EnergyCost.GetResolved() >= 2;
+        }
     }
 
     // -------------------------------------------------

@@ -1,4 +1,6 @@
-﻿using MegaCrit.Sts2.Core.CardSelection;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -10,6 +12,10 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenOutbreakCard : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.PlagueCards];
+
+
     public ForsakenOutbreakCard()
         : base(
             1,

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands.Builders;
@@ -10,6 +11,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
 using ForsakenMod.ForsakenModCode.Ghouls;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
@@ -18,6 +20,10 @@ public sealed class
     ForsakenSummonGhoulCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Ghoul];
+
+
     private const int
         BaseDamage =
             4;
@@ -84,116 +90,34 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var creature =
-            this.Owner
-                ?.Creature;
-
-        if (
-            creature == null
-        )
-        {
+        if (Owner is not { } owner || play.Target is not { IsAlive: true } target)
             return;
+
+        var creature = owner.Creature;
+        var combat = creature.CombatState;
+        int discardedCost = await DiscardValueHelper.DiscardAndSum(
+            ctx, owner, DynamicVars["Empower"].IntValue, this);
+
+        if (target.IsAlive)
+        {
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue + discardedCost)
+                .FromCard(this, play)
+                .Targeting(target)
+                .WithHitFx("vfx/vfx_attack_slash")
+                .Execute(ctx);
         }
 
-        if (
-            play.Target
-            is not
-            {
-                IsAlive: true
-            } target
-        )
+        if (discardedCost > 0 && combat != null && creature.CombatState == combat
+            && creature.IsAlive && !CombatManager.Instance.IsOverOrEnding)
         {
-            return;
-        }
-
-        var queue =
-            GhoulComponent
-                .GetOrCreate(
-                    creature
-                );
-
-        // ------------------
-        // OPEN SLOTS
-        // ------------------
-        int openSlots =
-            queue.Capacity
-            -
-            queue.Ghouls.Count;
-
-        // ------------------
-        // EMPOWER
-        // X VALUE
-        // ------------------
-        int xValue =
-            await DiscardValueHelper
-                .DiscardAndSum(
-                    ctx,
-                    this.Owner,
-                    this
-                        .DynamicVars[
-                            "Empower"
-                        ]
-                        .IntValue,
-                    this
-                );
-
-        // ------------------
-        // DAMAGE
-        // 4 + X
-        // ------------------
-        decimal damage =
-            this
-                .DynamicVars
-                .Damage
-                .BaseValue
-            +
-            xValue;
-
-        await DamageCmd
-            .Attack(
-                damage
-            )
-            .FromCard(
-                this
-            )
-            .Targeting(
-                target
-            )
-            .WithHitFx(
-                "vfx/vfx_attack_slash"
-            )
-            .Execute(
-                ctx
-            );
-
-        // ------------------
-        // RAISE X
-        // INTO OPEN SLOTS
-        // ------------------
-        if (
-            xValue > 0
-            &&
-            openSlots > 0
-        )
-        {
-            await RaiseHelper
-                .RaiseMultiple(
-                    creature,
-                    ctx,
-                    xValue,
-                    openSlots
-                );
+            var queue = GhoulComponent.GetOrCreate(creature);
+            int openSlots = queue.Capacity - queue.Ghouls.Count;
+            await RaiseHelper.RaiseMultiple(creature, ctx, discardedCost, openSlots);
         }
     }
 
-    // -------------------------------------------------
-    // RED GLOW IF FULL
-    // -------------------------------------------------
     protected override bool
         ShouldGlowRedInternal
     {

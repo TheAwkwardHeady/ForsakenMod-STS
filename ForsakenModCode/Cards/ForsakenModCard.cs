@@ -1,4 +1,5 @@
-﻿using BaseLib.Abstracts;
+using ForsakenMod.ForsakenModCode.Powers;
+using BaseLib.Abstracts;
 using BaseLib.Extensions;
 using BaseLib.Utils;
 
@@ -28,55 +29,20 @@ public abstract class
         rarity,
         target)
 {
-    public virtual bool
-        HasPlagued
-        => false;
+    internal virtual int PlaguedCount => 1;
 
-    // -------------------------------------------------
-    // HOVER TIPS
-    // -------------------------------------------------
-    protected override
-        IEnumerable<IHoverTip>
-        ExtraHoverTips
+    internal bool GeneratesUpgradedPlagues => IsUpgraded ||
+        (CombatState != null && Tags.Contains(CardTag.Strike) &&
+            Owner.Creature.GetPower<ForsakenUnholyAuraPower>()?.CreatesUpgradedPlagues == true);
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips
     {
         get
         {
-            // ------------------
-            // PLAGUED
-            // ------------------
-            if (
-                this.HasPlagued
-            )
-            {
-                yield return
-                    HoverTipFactory
-                        .FromKeyword(
-                            ForsakenKeywords
-                                .Plagued
-                        );
-            }
-
-            // ------------------
-            // CORRUPTED
-            // ------------------
-            if (
-                CorruptedHelper
-                    .GetAmount(
-                        this
-                    )
-                > 0
-            )
-            {
-                yield return
-                    HoverTipFactory
-                        .FromKeyword(
-                            ForsakenKeywords
-                                .Corrupted
-                        );
-            }
+            if (CorruptedHelper.GetAmount(this) > 0)
+                yield return HoverTipFactory.FromKeyword(ForsakenKeywords.Corrupted);
         }
     }
-    
 
     // -------------------------------------------------
     // BASE DYNAMIC VARS

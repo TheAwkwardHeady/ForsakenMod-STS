@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -16,6 +17,10 @@ public sealed class
     ForsakenFesteringStrikeCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, HoverTipFactory.FromPower<NecroticPlaguePower>()];
+
+
     private const int
         BaseDamage =
             14;
@@ -108,7 +113,8 @@ public sealed class
                     .BaseValue
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target

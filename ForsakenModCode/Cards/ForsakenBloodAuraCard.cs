@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -16,6 +17,10 @@ public sealed class
     ForsakenBloodAuraCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, HoverTipFactory.FromPower<RegenPower>()];
+
+
     public ForsakenBloodAuraCard()
         : base(
             2,
@@ -78,7 +83,8 @@ public sealed class
                     .Unpowered
                 | ValueProp
                     .Move,
-                this
+                this,
+                play
             );
 
         // -----------------------------

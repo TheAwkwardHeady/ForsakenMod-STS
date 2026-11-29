@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -14,6 +16,10 @@ public sealed class
     ForsakenSoulHarvestCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Consume, ForsakenHoverTips.Ghoul, EnergyHoverTip];
+
+
     private const int
         BaseEnergy =
             2;

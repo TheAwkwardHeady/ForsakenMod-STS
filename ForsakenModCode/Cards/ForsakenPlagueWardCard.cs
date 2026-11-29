@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using ForsakenMod.ForsakenModCode.Helpers;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -51,13 +52,8 @@ public sealed class ForsakenPlagueWardCard : ForsakenModCard
     // -------------------------------------------------
     // HOVER
     // -------------------------------------------------
-    protected override IEnumerable<IHoverTip> ExtraHoverTips
-    {
-        get
-        {
-            yield return HoverTipFactory.FromPower<ForsakenPlagueWardPower>();
-        }
-    }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, .. ForsakenHoverTips.PlagueDebuffs];
 
     // -------------------------------------------------
     // PLAY

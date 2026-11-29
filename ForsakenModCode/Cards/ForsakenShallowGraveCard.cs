@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Character;
@@ -11,16 +12,18 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.DynamicVars;
 using ForsakenMod.ForsakenModCode.Helpers;
-using ForsakenMod.ForsakenModCode.Interfaces;
 using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class
     ForsakenShallowGraveCard
-    : ForsakenModCard,
-      IGoldGlowProvider
+    : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Ghoul];
+
+
     private const int
         DiscardThreshold =
             5;
@@ -97,14 +100,18 @@ public sealed class
     // -------------------------------------------------
     // GOLD GLOW
     // -------------------------------------------------
-    public bool
-        ShouldApplyGoldGlow(
-            CardModel card)
+    protected override bool ShouldGlowGoldInternal
     {
-        return
-            GetDiscardCount()
-            >=
-            DiscardThreshold;
+        get
+        {
+            if (Pile?.Type != PileType.Hand)
+                return false;
+
+            return
+                GetDiscardCount()
+                >=
+                DiscardThreshold;
+        }
     }
 
     // -------------------------------------------------
@@ -137,7 +144,8 @@ public sealed class
                     .BaseValue
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target

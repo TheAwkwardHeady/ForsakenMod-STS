@@ -1,106 +1,67 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-
 using BaseLib.Abstracts;
-
-using MegaCrit.Sts2.Core.Combat;
-using MegaCrit.Sts2.Core.Entities.Creatures;
-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-
 using ForsakenMod.ForsakenModCode.Ghouls;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Context;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Multiplayer;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
 
 namespace ForsakenMod.ForsakenModCode.Models;
 
-public sealed class GhoulCombatModel
-    : CustomSingletonModel
+public sealed class GhoulCombatModel() : CustomSingletonModel(CustomSingletonModel.HookType.Combat)
 {
-    public GhoulCombatModel()
-        : base(
-            receiveCombatHooks: true,
-            receiveRunHooks: false)
+    internal static void SetUpQueues(CombatState state)
     {
+        foreach (var player in state.Players)
+        {
+            if (player.Character is Character.ForsakenMod)
+                GhoulComponent.GetOrCreate(player.Creature).ResetForCombatEnd();
+        }
     }
 
-    // -------------------------------------------------
-    // AFTER PLAYER TURN ENDS
-    // GHOULS ATTACK
-    // -------------------------------------------------
-    public override async Task AfterSideTurnEnd(
-        PlayerChoiceContext ctx,
-        CombatSide side,
+    public override async Task AfterSideTurnEnd(PlayerChoiceContext context, CombatSide side,
         IEnumerable<Creature> participants)
     {
-        if (
-            side
-            != CombatSide.Player
-        )
-        {
+        if (side != CombatSide.Player)
             return;
-        }
 
-        foreach (
-            var creature
-            in participants
-        )
+        foreach (var creature in participants)
         {
-            var queue =
-                GhoulComponent
-                    .Get(
-                        creature
-                    );
+            if (CombatManager.Instance.IsOverOrEnding)
+                break;
 
-            if (
-                queue
-                == null
-            )
+            if (creature.IsDead || creature.Player is not { } owner || GhoulComponent.Get(creature) is not { } queue)
+                continue;
+
+            if (LocalContext.NetId is not { } localId || context.OwnerId == owner.NetId)
             {
+                await queue.BeforeTurnEnd(context);
                 continue;
             }
 
-            await queue
-                .BeforeTurnEnd(
-                    ctx
-                );
+            // The singleton's default context belongs to the first player in the party.
+            var ownerContext = new HookPlayerChoiceContext(owner, localId, GameActionType.Combat);
+            await ownerContext.AssignTaskAndWaitForPauseOrCompletion(queue.BeforeTurnEnd(ownerContext));
+            await ownerContext.WaitForCompletion();
         }
     }
-    // -------------------------------------------------
-// COMBAT END
-// RESET GHOULS
-// -------------------------------------------------
-    public override Task AfterCombatEnd(
-        CombatRoom room)
+
+    public override Task AfterDeath(PlayerChoiceContext context, Creature creature, CardModel? source,
+        bool wasRemovalPrevented, float deathAnimLength)
     {
-        foreach (
-            var player
-            in room
-                .CombatState
-                .Players
-        )
-        {
-            var creature =
-                player
-                    ?.Creature;
+        if (creature.IsPlayer && creature.IsDead)
+            GhoulComponent.Get(creature)?.ClearGhouls();
 
-            if (
-                creature
-                == null
-            )
-            {
-                continue;
-            }
+        return Task.CompletedTask;
+    }
 
-            var queue =
-                GhoulComponent
-                    .Get(
-                        creature
-                    );
+    public override Task AfterCombatEnd(CombatRoom room)
+    {
+        foreach (var player in room.CombatState.Players)
+            GhoulComponent.Get(player.Creature)?.ResetForCombatEnd();
 
-            queue
-                ?.ResetForCombatEnd();
-        }
-
-        return Task
-            .CompletedTask;
+        return Task.CompletedTask;
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using BaseLib.Utils;
@@ -19,6 +20,10 @@ public sealed class
     ForsakenUndeathPlagueCard
     : PlagueCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Ghoul];
+
+
     private const int
         BaseRaise =
             4;
@@ -40,24 +45,9 @@ public sealed class
     // -------------------------------------------------
     // KEYWORDS
     // -------------------------------------------------
-    public override
-        IEnumerable<CardKeyword>
-        CanonicalKeywords
-    {
-        get
-        {
-            yield return
-                ForsakenKeywords
-                    .Virulent;
-            yield return
-                ForsakenKeywords
-                    .Raise;
-        }
-    }
+    public override IEnumerable<CardKeyword> CanonicalKeywords =>
+        [.. base.CanonicalKeywords, ForsakenKeywords.Raise];
 
-    // -------------------------------------------------
-    // VARIABLES
-    // -------------------------------------------------
     protected override
         IEnumerable<DynamicVar>
         CanonicalVars

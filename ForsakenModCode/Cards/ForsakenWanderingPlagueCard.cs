@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using ForsakenMod.ForsakenModCode.Character;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -14,6 +15,10 @@ namespace ForsakenMod.ForsakenModCode.Cards;
 
 public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.PlagueCards];
+
+
     public ForsakenWanderingPlagueCard()
         : base(
             2,
@@ -53,52 +58,13 @@ public sealed class ForsakenWanderingPlagueCard : ForsakenModCard
         if (player == null || combat == null)
             return;
 
-        // -------------------------------------------------
-        // CREATE FIRST PLAGUE (DO NOT AUTO ADD)
-        // -------------------------------------------------
-        var plague1 = PlaguedHelper.CreateRandomPlague(
-            this,
-            PileType.Discard,
-            autoAdd: false);
-
-        if (plague1 == null)
+        if (!PlaguedHelper.CanGenerate(player))
             return;
 
-        var r1 = await CardPileCmd.AddGeneratedCardToCombat(
-            plague1,
-            PileType.Discard,
-            plague1.Owner);
-
-        // -------------------------------------------------
-        // CREATE SECOND PLAGUE (SAME TYPE)
-        // -------------------------------------------------
-        var plague2 = combat.CreateCard(
-            ModelDb.GetById<CardModel>(plague1.Id),
-            player);
-
-        // Apply upgrade rules (match helper behavior)
-        bool shouldUpgrade = this.IsUpgraded;
-
-        var aura = player.Creature.GetPower<ForsakenUnholyAuraPower>();
-        if (aura != null && aura.ShouldUpgradeGeneratedPlagues())
-            shouldUpgrade = true;
-
-        if (shouldUpgrade && plague2.IsUpgradable)
-        {
-            plague2.UpgradeInternal();
-            plague2.FinalizeUpgradeInternal();
-        }
-
-        // Add second plague
-        var r2 = await CardPileCmd.AddGeneratedCardToCombat(
-            plague2,
-            PileType.Discard,
-            plague2.Owner);
-
-        // -------------------------------------------------
-        // PREVIEW BOTH
-        // -------------------------------------------------
-        CardCmd.PreviewCardPileAdd([r1, r2]);
+        var first = PlaguedHelper.CreateRandomPlague(combat, player, IsUpgraded);
+        var second = PlaguedHelper.CreatePlague(combat, player, ModelDb.GetById<CardModel>(first.Id), IsUpgraded);
+        var results = await CardPileCmd.AddGeneratedCardsToCombat([first, second], PileType.Discard, player);
+        CardCmd.PreviewCardPileAdd(results);
     }
 
     // -------------------------------------------------

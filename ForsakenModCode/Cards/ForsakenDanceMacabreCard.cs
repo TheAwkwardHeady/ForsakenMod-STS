@@ -1,11 +1,11 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Character;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -19,6 +19,10 @@ public sealed class
     ForsakenDanceMacabreCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, HoverTipFactory.FromCard<ForsakenStrikeCard>()];
+
+
     private const int
         BaseDamage =
             10;
@@ -82,146 +86,37 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-   protected override async Task
-    OnPlay(
-        PlayerChoiceContext ctx,
-        CardPlay play)
-{
-    if (
-        play.Target
-        is not
+    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    {
+        if (play.Target is not { IsAlive: true } target)
+            return;
+
+        var owner = Owner;
+        var (discarded, empowerBonus) = await DiscardValueHelper.DiscardAndMeasure(
+            ctx, owner, DynamicVars["Empower"].IntValue, this);
+
+        if (target.IsAlive)
         {
-            IsAlive: true
-        } target
-    )
-    {
-        return;
-    }
-
-    var owner =
-        this.Owner;
-
-    if (
-        owner == null
-    )
-    {
-        return;
-    }
-
-    // ------------------
-    // EMPOWER
-    // ------------------
-    var discarded =
-        await DiscardValueHelper
-            .DiscardCards(
-                ctx,
-                owner,
-                this
-                    .DynamicVars[
-                        "Empower"
-                    ]
-                    .IntValue,
-                this
-            );
-
-    // ------------------
-    // EMPOWER BONUS
-    // ------------------
-    int empowerBonus =
-        discarded
-            .Sum(
-                DiscardValueHelper
-                    .GetDiscardValue
-            );
-
-    decimal totalDamage =
-        this
-            .DynamicVars
-            .Damage
-            .BaseValue
-        +
-        empowerBonus;
-
-    // ------------------
-    // DAMAGE
-    // ------------------
-    await DamageCmd
-        .Attack(
-            totalDamage
-        )
-        .FromCard(
-            this
-        )
-        .Targeting(
-            target
-        )
-        .WithHitFx(
-            "vfx/vfx_attack_slash"
-        )
-        .Execute(
-            ctx
-        );
-
-    // ------------------
-    // PLAY STRIKES
-    // ------------------
-    foreach (
-        var card
-        in discarded
-    )
-    {
-        bool isStrike =
-            card
-                .Tags
-                .Contains(
-                    CardTag
-                        .Strike
-                );
-
-        if (
-            !isStrike
-        )
-        {
-            continue;
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue + empowerBonus)
+                .FromCard(this, play)
+                .Targeting(target)
+                .WithHitFx("vfx/vfx_attack_slash")
+                .Execute(ctx);
         }
 
-        Creature? replayTarget =
-            target
-                .IsAlive
-                ? target
-                : this
-                    .CombatState
-                    ?.HittableEnemies
-                    .Where(
-                        e =>
-                            e.IsAlive
-                    )
-                    .OrderBy(
-                        _ =>
-                            this
-                                .CombatState
-                                ?.RunState
-                                .Rng
-                                .CombatTargets
-                                .NextInt()
-                    )
-                    .FirstOrDefault();
-
-        if (
-            replayTarget == null
-        )
+        foreach (var card in discarded)
         {
-            continue;
-        }
+            if (CombatManager.Instance.IsOverOrEnding || owner.Creature.IsDead)
+                break;
 
-        await CardCmd
-            .AutoPlay(
-                ctx,
-                card,
-                replayTarget
-            );
+            if (card.Owner != owner || !card.Tags.Contains(CardTag.Strike)
+                || card.Pile?.Type is not (PileType.Discard or PileType.Exhaust))
+                continue;
+
+            await CardCmd.AutoPlay(ctx, card, target.IsAlive ? target : null);
+        }
     }
-}
+
     // -------------------------------------------------
     // UPGRADE
     // -------------------------------------------------

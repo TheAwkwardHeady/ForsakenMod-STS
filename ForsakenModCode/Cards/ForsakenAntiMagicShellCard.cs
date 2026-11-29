@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -64,6 +64,9 @@ public sealed class
     {
         get
         {
+            foreach (var tip in base.ExtraHoverTips)
+                yield return tip;
+
             yield return
                 HoverTipFactory
                     .FromPower<
@@ -84,81 +87,21 @@ public sealed class
     // -------------------------------------------------
     // PLAY
     // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var creature =
-            this.Owner
-                ?.Creature;
-
-        if (
-            creature == null
-        )
-        {
+        if (Owner?.Creature is not { } creature)
             return;
-        }
 
-        // ------------------
-        // REMOVE WEAK
-        // ------------------
-        if (
-            creature
-                .HasPower<
-                    WeakPower>()
-        )
-        {
-            await PowerCmd
-                .Remove<
-                    WeakPower>(
-                    creature
-                );
-        }
+        await CreatureCmd.GainBlock(creature, DynamicVars.Block, play);
 
-        // ------------------
-        // REMOVE VULNERABLE
-        // ------------------
-        if (
-            creature
-                .HasPower<
-                    VulnerablePower>()
-        )
-        {
-            await PowerCmd
-                .Remove<
-                    VulnerablePower>(
-                    creature
-                );
-        }
+        if (creature.HasPower<VulnerablePower>())
+            await PowerCmd.Remove<VulnerablePower>(creature);
 
-        // ------------------
-        // REMOVE FRAIL
-        // ------------------
-        if (
-            creature
-                .HasPower<
-                    FrailPower>()
-        )
-        {
-            await PowerCmd
-                .Remove<
-                    FrailPower>(
-                    creature
-                );
-        }
+        if (creature.HasPower<FrailPower>())
+            await PowerCmd.Remove<FrailPower>(creature);
 
-        // ------------------
-        // GAIN BLOCK
-        // ------------------
-        await CreatureCmd
-            .GainBlock(
-                creature,
-                this
-                    .DynamicVars
-                    .Block,
-                play
-            );
+        if (creature.HasPower<WeakPower>())
+            await PowerCmd.Remove<WeakPower>(creature);
     }
 
     // -------------------------------------------------
@@ -200,54 +143,58 @@ public sealed class
     // GOLD GLOW
     // 2+ DEBUFFS ACTIVE
     // -------------------------------------------------
-    public bool
-        ShouldApplyGoldGlow(
-            CardModel card)
+    protected override bool ShouldGlowGoldInternal
     {
-        var creature =
-            this.Owner
-                ?.Creature;
-
-        if (
-            creature == null
-        )
+        get
         {
-            return false;
+            if (Pile?.Type != PileType.Hand)
+                return false;
+
+            var creature =
+                this.Owner
+                    ?.Creature;
+
+            if (
+                creature == null
+            )
+            {
+                return false;
+            }
+
+            int debuffCount =
+                0;
+
+            if (
+                creature
+                    .HasPower<
+                        WeakPower>()
+            )
+            {
+                debuffCount++;
+            }
+
+            if (
+                creature
+                    .HasPower<
+                        VulnerablePower>()
+            )
+            {
+                debuffCount++;
+            }
+
+            if (
+                creature
+                    .HasPower<
+                        FrailPower>()
+            )
+            {
+                debuffCount++;
+            }
+
+            return
+                debuffCount
+                >= 2;
         }
-
-        int debuffCount =
-            0;
-
-        if (
-            creature
-                .HasPower<
-                    WeakPower>()
-        )
-        {
-            debuffCount++;
-        }
-
-        if (
-            creature
-                .HasPower<
-                    VulnerablePower>()
-        )
-        {
-            debuffCount++;
-        }
-
-        if (
-            creature
-                .HasPower<
-                    FrailPower>()
-        )
-        {
-            debuffCount++;
-        }
-
-        return
-            debuffCount
-            >= 2;
     }
 
     // -------------------------------------------------

@@ -1,106 +1,32 @@
-﻿using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace ForsakenMod.ForsakenModCode.Powers;
 
 public sealed class EbonPlaguePower : PlaguePower
 {
     public override PowerType Type => PowerType.Debuff;
-
     public override PowerStackType StackType => PowerStackType.Counter;
 
-    public EbonPlaguePower() : base()
+    public override async Task AfterDamageGiven(PlayerChoiceContext context, Creature? dealer,
+        DamageResult result, ValueProp props, Creature target, CardModel? cardSource)
     {
-    }
-
-
-    public override async Task BeforeDamageReceived(
-        PlayerChoiceContext ctx,
-        Creature target,
-        decimal amount,
-        ValueProp props,
-        Creature? dealer,
-        CardModel? cardSource)
-    {
-        // Must be the plagued creature taking damage
-        if (
-            target
-            !=
-            this.Owner
-        )
-        {
+        var attacker = dealer?.Player ?? dealer?.PetOwner;
+        if (target != Owner || attacker == null || attacker.Creature.IsDead || dealer!.Side == Owner.Side
+            || !props.IsPoweredAttack() || Amount <= 0)
             return;
-        }
 
-        // Need a player attacker
-        if (
-            dealer?.Player
-            == null
-        )
-        {
-            return;
-        }
+        Flash();
+        SetAmount(Amount - 1);
+        if (Amount == 0)
+            await PowerCmd.Remove(this);
 
-        // -----------------------------
-        // MUST COME FROM A CARD
-        // Prevent plague/passive damage
-        // -----------------------------
-        if (
-            cardSource
-            == null
-        )
-        {
-            return;
-        }
-
-        // Need real incoming damage
-        if (
-            amount
-            <= 0
-        )
-        {
-            return;
-        }
-
-        // Need stacks
-        if (
-            this.Amount
-            <= 0
-        )
-        {
-            return;
-        }
-
-        this.Flash();
-
-        await CardPileCmd
-            .Draw(
-                ctx,
-                1,
-                dealer.Player
-            );
-
-        // Consume 1 stack
-        this.SetAmount(
-            this.Amount
-            - 1
-        );
-
-        if (
-            this.Amount
-            <= 0
-        )
-        {
-            await PowerCmd
-                .Remove(
-                    this
-                );
-        }
+        if (!CombatManager.Instance.IsOverOrEnding)
+            await CardPileCmd.Draw(context, 1, attacker);
     }
 }

@@ -1,39 +1,21 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 
 namespace ForsakenMod.ForsakenModCode.Ghouls;
 
-/// <summary>
-/// Attaches GhoulQueue to a Creature (player).
-/// </summary>
 public static class GhoulComponent
 {
-    private static readonly ConditionalWeakTable<Creature, GhoulQueue> _table = new();
+    private static readonly ConditionalWeakTable<Creature, GhoulQueue> Queues = new();
 
-    // -------------------------------------------------
-    // GET OR CREATE
-    // -------------------------------------------------
     public static GhoulQueue GetOrCreate(Creature creature)
     {
-        return _table.GetValue(creature, c => new GhoulQueue(c));
+        if (Get(creature) is { } queue)
+            return queue;
+
+        Queues.Remove(creature);
+        return Queues.GetValue(creature, owner => new GhoulQueue(owner));
     }
 
-    // -------------------------------------------------
-    // GET
-    // -------------------------------------------------
-    public static GhoulQueue? Get(Creature creature)
-    {
-        _table.TryGetValue(creature, out var queue);
-        return queue;
-    }
-
-    // -------------------------------------------------
-    // REMOVE
-    // -------------------------------------------------
-    public static void Remove(Creature creature)
-    {
-        _table.Remove(creature);
-    }
-    
-    
+    public static GhoulQueue? Get(Creature creature) =>
+        Queues.TryGetValue(creature, out var queue) && queue.BelongsTo(creature.CombatState) ? queue : null;
 }

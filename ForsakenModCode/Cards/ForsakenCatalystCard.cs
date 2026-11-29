@@ -1,4 +1,7 @@
-﻿using System.Threading.Tasks;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Models.Powers;
+using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -13,6 +16,10 @@ public sealed class
     ForsakenCatalystCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, .. ForsakenHoverTips.PlagueDebuffs, HoverTipFactory.FromPower<PoisonPower>()];
+
+
     public
         ForsakenCatalystCard()
         : base(

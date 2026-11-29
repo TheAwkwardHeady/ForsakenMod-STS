@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands.Builders;
@@ -8,7 +8,6 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Helpers;
 using MegaCrit.Sts2.Core.Commands;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
@@ -110,7 +109,8 @@ public sealed class
                     .BaseValue
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target
@@ -120,15 +120,6 @@ public sealed class
             )
             .Execute(
                 ctx
-            );
-
-        // ------------------
-        // PLAGUED
-        // ------------------
-        await PlaguedHelper
-            .TriggerIfPlagued(
-                ctx,
-                this
             );
     }
 

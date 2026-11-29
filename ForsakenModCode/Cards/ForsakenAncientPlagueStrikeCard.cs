@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -9,7 +9,6 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Helpers;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -25,9 +24,7 @@ public sealed class
         UpgradeDamage =
             8;
 
-    private const int
-        PlagueTriggers =
-            3;
+    internal override int PlaguedCount => 3;
 
     public
         ForsakenAncientPlagueStrikeCard()
@@ -114,7 +111,8 @@ public sealed class
                     .BaseValue
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target
@@ -125,22 +123,6 @@ public sealed class
             .Execute(
                 ctx
             );
-
-        // ------------------
-        // PLAGUED x3
-        // ------------------
-        for (
-            int i = 0;
-            i < PlagueTriggers;
-            i++
-        )
-        {
-            await PlaguedHelper
-                .TriggerIfPlagued(
-                    ctx,
-                    this
-                );
-        }
     }
 
     // -------------------------------------------------

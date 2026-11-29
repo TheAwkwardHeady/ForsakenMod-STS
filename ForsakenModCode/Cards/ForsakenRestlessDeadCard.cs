@@ -59,16 +59,8 @@ public sealed class ForsakenRestlessDeadCard
     // -------------------------------------------------
     // HOVER
     // -------------------------------------------------
-    protected override IEnumerable<IHoverTip>
-        ExtraHoverTips
-    {
-        get
-        {
-            yield return HoverTipFactory
-                .FromPower<
-                    ForsakenRestlessDeadPower>();
-        }
-    }
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Ghoul];
 
     // -------------------------------------------------
     // PLAY

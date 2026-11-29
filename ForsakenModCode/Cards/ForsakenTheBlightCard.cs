@@ -1,8 +1,11 @@
-﻿using System.Collections.Generic;
+using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -10,7 +13,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.ValueProps;
 
 using ForsakenMod.ForsakenModCode.Character;
-using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Models;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -18,6 +21,10 @@ public sealed class
     ForsakenTheBlightCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Virulent];
+
+
     private const int
         BaseDamage =
             4;
@@ -124,6 +131,13 @@ public sealed class
             in virulentCards
         )
         {
+            if (CombatManager.Instance.IsOverOrEnding || Owner.Creature.IsDead)
+                return;
+
+            if (card.Pile?.Type != PileType.Exhaust || card.Owner != Owner
+                || !card.Keywords.Contains(ForsakenKeywords.Virulent))
+                continue;
+
             await CardCmd
                 .AutoPlay(
                     ctx,
@@ -135,16 +149,9 @@ public sealed class
         // -----------------------------
         // VIRULENT COUNT
         // -----------------------------
-        int triggerCount =
-            VirulentTrackerHelper
-                .GetTriggers();
-
-        triggerCount =
-            System.Math
-                .Min(
-                    triggerCount,
-                    99
-                );
+        int triggerCount = CombatManager.Instance.History.CardPlaysFinished.Count(
+            entry => entry.HappenedThisTurn(CombatState) && entry.CardPlay.Player == Owner
+                && ForsakenKeywordModel.WasVirulent(entry.CardPlay));
 
         if (
             triggerCount <= 0
@@ -157,8 +164,7 @@ public sealed class
         // TARGET MAY HAVE DIED
         // -----------------------------
         if (
-            !target
-                .IsAlive
+            !target.IsAlive || Owner.Creature.IsDead || CombatManager.Instance.IsOverOrEnding
         )
         {
             return;
@@ -178,7 +184,8 @@ public sealed class
                 triggerCount
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target

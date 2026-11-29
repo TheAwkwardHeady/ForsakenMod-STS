@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -10,6 +10,8 @@ using MegaCrit.Sts2.Core.Models;
 
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
+using ForsakenMod.ForsakenModCode.Powers;
+using MegaCrit.Sts2.Core.Combat;
 
 namespace ForsakenMod.ForsakenModCode.Cards;
 
@@ -17,6 +19,10 @@ public sealed class
     ForsakenDarkWhispersCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, ForsakenHoverTips.Virulent];
+
+
     private const int
         BaseEmpower =
             1;
@@ -30,9 +36,6 @@ public sealed class
             target: TargetType.Self)
     {
     }
-
-    private bool
-        IsActive;
 
     // -------------------------------------------------
     // VARIABLES
@@ -76,150 +79,25 @@ public sealed class
         }
     }
 
-    // -------------------------------------------------
-    // PLAY
-    // -------------------------------------------------
-    protected override async Task
-        OnPlay(
-            PlayerChoiceContext ctx,
-            CardPlay play)
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay play)
     {
-        var owner =
-            this.Owner;
+        var owner = Owner;
+        var creature = owner.Creature;
+        var power = await PowerCmd.Apply<ForsakenDarkWhispersPower>(context, creature, 1, creature, this);
+        if (power != null)
+            await power.PlayEarlierDiscards(context);
 
-        if (
-            owner == null
-        )
-        {
+        if (creature.IsDead || CombatManager.Instance.IsOverOrEnding)
             return;
-        }
 
-        // ------------------
-        // ACTIVATE
-        // THIS TURN
-        // ------------------
-        IsActive =
-            true;
-
-        // ------------------
-        // EMPOWER
-        // ------------------
-        int drawAmount =
-            await DiscardValueHelper
-                .DiscardAndSum(
-                    ctx,
-                    owner,
-                    this
-                        .DynamicVars[
-                            "Empower"
-                        ]
-                        .IntValue,
-                    this
-                );
-
-        // ------------------
-        // DRAW X
-        // ------------------
-        if (
-            drawAmount > 0
-        )
-        {
-            await CardPileCmd
-                .Draw(
-                    ctx,
-                    drawAmount,
-                    owner
-                );
-        }
+        int drawAmount = await DiscardValueHelper.DiscardAndSum(context, owner, DynamicVars["Empower"].IntValue, this);
+        if (drawAmount > 0 && creature.IsAlive && !CombatManager.Instance.IsOverOrEnding)
+            await CardPileCmd.Draw(context, drawAmount, owner);
     }
 
-    // -------------------------------------------------
-    // CARD DISCARDED
-    // VIRULENT ONLY
-    // -------------------------------------------------
-    public override async Task
-        AfterCardDiscarded(
-            PlayerChoiceContext ctx,
-            CardModel card)
+    protected override void OnUpgrade()
     {
-        if (
-            !IsActive
-        )
-        {
-            return;
-        }
-
-        if (
-            !card
-                .Keywords
-                .Contains(
-                    ForsakenKeywords
-                        .Virulent
-                )
-        )
-        {
-            return;
-        }
-
-        // ------------------
-        // MUST STILL
-        // BE IN DISCARD
-        // ------------------
-        if (
-            card
-                .Pile
-                ?.Type
-            !=
-            PileType
-                .Discard
-        )
-        {
-            return;
-        }
-
-        await CardCmd
-            .AutoPlay(
-                new ThrowingPlayerChoiceContext(),
-                card,
-                null
-            );
-    }
-
-    // -------------------------------------------------
-    // END TURN
-    // REMOVE EFFECT
-    // -------------------------------------------------
-    public Task
-        AfterTurnEnd(
-            PlayerChoiceContext ctx,
-            CombatSide side)
-    {
-        if (
-            this.Owner
-                ?.Creature
-                ?.Side
-            != side
-        )
-        {
-            return Task.CompletedTask;
-        }
-
-        IsActive =
-            false;
-
-        return Task.CompletedTask;
-    }
-
-    // -------------------------------------------------
-    // UPGRADE
-    // -------------------------------------------------
-    protected override void
-        OnUpgrade()
-    {
-        this
-            .EnergyCost
-            .UpgradeBy(
-                -1
-            );
+        EnergyCost.UpgradeBy(-1);
+        DynamicVars["Empower"].UpgradeValueBy(1);
     }
 }

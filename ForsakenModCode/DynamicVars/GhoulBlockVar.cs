@@ -1,4 +1,6 @@
-﻿using MegaCrit.Sts2.Core.Entities.Cards;
+﻿using MegaCrit.Sts2.Core.Hooks;
+using MegaCrit.Sts2.Core.ValueProps;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -34,31 +36,10 @@ public sealed class
             Creature? target,
             bool runGlobalHooks)
     {
-        this.PreviewValue =
-            GetCurrentValue(
-                card
-            );
-    }
-
-    // -------------------------------------------------
-    // LIVE VALUE
-    // -------------------------------------------------
-    protected override decimal
-        GetBaseValueForIConvertible()
-    {
-        if (
-            this._owner
-            is not
-            CardModel card
-        )
-        {
-            return 0;
-        }
-
-        return
-            GetCurrentValue(
-                card
-            );
+        decimal block = GetBlockAmount(card);
+        this.PreviewValue = runGlobalHooks && card.CombatState is { } combat
+            ? Hook.ModifyBlock(combat, card.Owner.Creature, block, ValueProp.Move, card, null, out _)
+            : block;
     }
 
     // -------------------------------------------------
@@ -73,42 +54,23 @@ public sealed class
             CardModel card
         )
         {
-            return "0";
+            return IntValue.ToString();
         }
 
-        return
-            GetCurrentValue(
-                card
-            )
-            .ToString();
+        return GetBlockAmount(card).ToString();
     }
 
     // -------------------------------------------------
     // HELPER
     // -------------------------------------------------
-    private decimal
-        GetCurrentValue(
-            CardModel card)
+    internal int GetBlockAmount(CardModel card)
     {
-        var creature =
-            card.Owner
-                ?.Creature;
+        return IntValue + GetGhoulBlock(card);
+    }
 
-        if (
-            creature == null
-        )
-        {
-            return 0;
-        }
-
-        var queue =
-            GhoulComponent
-                .Get(
-                    creature
-                );
-
-        return
-            queue?.TotalRaise
-            ?? 0;
+    internal static int GetGhoulBlock(CardModel card)
+    {
+        var creature = card.IsMutable ? card.Owner?.Creature : null;
+        return creature == null ? 0 : GhoulComponent.Get(creature)?.TotalRaise ?? 0;
     }
 }

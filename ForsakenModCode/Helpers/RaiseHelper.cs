@@ -146,7 +146,7 @@ public static class
 
         for (
             int i = 0;
-            i < times;
+            i < times && queue.Ghouls.Count < queue.Capacity;
             i++
         )
         {

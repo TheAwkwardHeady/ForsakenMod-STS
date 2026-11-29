@@ -1,4 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using MegaCrit.Sts2.Core.HoverTips;
+using ForsakenMod.ForsakenModCode.Helpers;
+using MegaCrit.Sts2.Core.Models.Powers;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -14,6 +17,15 @@ public sealed class
     ForsakenBlightedLegionCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [
+            .. base.ExtraHoverTips,
+            ForsakenHoverTips.Ghoul,
+            ForsakenHoverTips.PoisonedGhoul,
+            HoverTipFactory.FromPower<PoisonPower>(),
+        ];
+
+
     private const string
         RaiseKey =
             "Raise";

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using MegaCrit.Sts2.Core.HoverTips;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using ForsakenMod.ForsakenModCode.Character;
 using ForsakenMod.ForsakenModCode.Helpers;
@@ -19,6 +20,10 @@ public sealed class
     ForsakenPutrefactionCard
     : ForsakenModCard
 {
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [.. base.ExtraHoverTips, HoverTipFactory.FromPower<NecroticPlaguePower>()];
+
+
     public
         ForsakenPutrefactionCard()
         : base(
@@ -119,7 +124,8 @@ public sealed class
                     .CalculatedDamage
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .Targeting(
                 target
@@ -129,11 +135,6 @@ public sealed class
             )
             .Execute(
                 ctx
-            );
-        await PlaguedHelper
-            .TriggerIfPlagued(
-                ctx,
-                this
             );
     }
 

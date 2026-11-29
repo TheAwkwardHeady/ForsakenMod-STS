@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using ForsakenMod.ForsakenModCode.Helpers;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using MegaCrit.Sts2.Core.Commands;
@@ -30,6 +31,8 @@ public sealed class
     {
         get
         {
+            foreach (var tip in ForsakenHoverTips.PlagueDebuffs)
+                yield return tip;
             yield return
                 HoverTipFactory
                     .FromPower<

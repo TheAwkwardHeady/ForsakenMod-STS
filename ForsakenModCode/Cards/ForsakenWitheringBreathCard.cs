@@ -77,6 +77,9 @@ public sealed class
     {
         get
         {
+            foreach (var tip in base.ExtraHoverTips)
+                yield return tip;
+
             yield return
                 HoverTipFactory
                     .FromPower<
@@ -118,7 +121,8 @@ public sealed class
                     .BaseValue
             )
             .FromCard(
-                this
+                this,
+                play
             )
             .TargetingAllOpponents(
                 combat
